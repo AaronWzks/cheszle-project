@@ -1,13 +1,6 @@
-import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
-import {
-  render,
-  screen,
-  fireEvent,
-  within,
-  waitFor,
-  act,
-} from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, within, waitFor, act } from '@testing-library/react';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Game from './Game';
 import Menu from './Menu';
 import LevelSelect from './LevelSelect';
@@ -16,9 +9,20 @@ import { createMockState } from '../engine/mockState';
 import { createBoard } from '../engine/board';
 import levels from '../engine/levels.json';
 import * as engine from '../engine';
+import { loadProgress, saveProgress } from '../services/storage';
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
+const originalLevelCount = levels.length;
+
+beforeEach(function () {
+  localStorage.clear();
+});
+
+afterEach(function () {
+  localStorage.clear();
+  levels.splice(originalLevelCount);
+});
 
 beforeAll(function () {
   HTMLDialogElement.prototype.showModal = function () {
@@ -44,6 +48,12 @@ afterAll(function () {
   }
 });
 
+function CurrentPath() {
+  const location = useLocation();
+
+  return <span data-testid="current-path">{location.pathname}</span>;
+}
+
 function renderGame(initial = createMockState()) {
   return render(
     <MemoryRouter initialEntries={['/game']}>
@@ -52,7 +62,9 @@ function renderGame(initial = createMockState()) {
           <Route path="/game" element={<Game />} />
           <Route path="/" element={<Menu />} />
           <Route path="/levels" element={<LevelSelect />} />
+          <Route path="/play/:id" element={<Game />} />
         </Routes>
+        <CurrentPath />
       </GameProvider>
     </MemoryRouter>,
   );
@@ -102,21 +114,15 @@ describe('Game: resultado de la partida', function () {
       name: 'Siguiente nivel',
     });
 
-    expect(
-      within(dialog).getByText('Has cumplido el objetivo del nivel.'),
-    ).toBeTruthy();
+    expect(within(dialog).getByText('Has cumplido el objetivo del nivel.')).toBeTruthy();
 
-    expect(
-      within(dialog).getByRole('button', { name: 'Menú' }),
-    ).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Menú' })).toBeTruthy();
 
     expect(next.disabled).toBe(true);
 
     fireEvent.click(next);
 
-    expect(
-      screen.getByRole('dialog', { name: '¡Nivel superado!' }),
-    ).toBe(dialog);
+    expect(screen.getByRole('dialog', { name: '¡Nivel superado!' })).toBe(dialog);
 
     click(4, 0);
 
@@ -140,9 +146,7 @@ describe('Game: resultado de la partida', function () {
       click(4, 0);
       click(4, 1);
 
-      expect(
-        screen.getByRole('dialog', { name: '¡Nivel superado!' }),
-      ).toBeTruthy();
+      expect(screen.getByRole('dialog', { name: '¡Nivel superado!' })).toBeTruthy();
 
       expect(
         within(square(4, 1)).getByRole('img', {
@@ -155,9 +159,11 @@ describe('Game: resultado de la partida', function () {
       expect(getAIMove).not.toHaveBeenCalled();
 
       expect(
-        screen.getByRole('group', {
-          name: 'Tablero de ajedrez',
-        }).getAttribute('aria-busy'),
+        screen
+          .getByRole('group', {
+            name: 'Tablero de ajedrez',
+          })
+          .getAttribute('aria-busy'),
       ).toBe('false');
 
       expect(initial).toEqual(snapshot);
@@ -193,13 +199,9 @@ describe('Game: resultado de la partida', function () {
       name: 'Has perdido',
     });
 
-    expect(
-      within(dialog).getByText('Tu rey está en jaque mate.'),
-    ).toBeTruthy();
+    expect(within(dialog).getByText('Tu rey está en jaque mate.')).toBeTruthy();
 
-    expect(
-      within(dialog).getByRole('button', { name: 'Reintentar' }),
-    ).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Reintentar' })).toBeTruthy();
   });
 
   it('explica la derrota cuando las blancas están ahogadas', function () {
@@ -229,15 +231,22 @@ describe('Game: resultado de la partida', function () {
       name: 'Has perdido',
     });
 
-    expect(
-      within(dialog).getByText('No tienes movimientos legales.'),
-    ).toBeTruthy();
+    expect(within(dialog).getByText('No tienes movimientos legales.')).toBeTruthy();
   });
 
   it('superar el límite muestra la derrota sin pedir IA y Reintentar reinicia el mismo nivel', async function () {
     const getAIMove = vi.spyOn(engine, 'getAIMove');
 
     try {
+      const retryLevel = structuredClone(levels[0]);
+      retryLevel.id = 'retry-test';
+      retryLevel.name = 'Nivel para reintentar';
+      levels.push(retryLevel);
+
+      const progress = loadProgress();
+      progress.unlocked.push(retryLevel.id);
+      saveProgress(progress);
+
       const initial = createMockState();
       initial.levelId = 'retry-test';
       initial.moveCount = initial.maxMoves;
@@ -253,11 +262,7 @@ describe('Game: resultado de la partida', function () {
         name: 'Has perdido',
       });
 
-      expect(
-        within(dialog).getByText(
-          'Has superado el límite de jugadas.',
-        ),
-      ).toBeTruthy();
+      expect(within(dialog).getByText('Has superado el límite de jugadas.')).toBeTruthy();
 
       await waitForAITimer();
 
@@ -271,13 +276,9 @@ describe('Game: resultado de la partida', function () {
 
       expect(screen.queryByRole('dialog')).toBe(null);
 
-      expect(
-        screen.getByRole('heading', { name: 'retry-test' }),
-      ).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Nivel para reintentar' })).toBeTruthy();
 
-      expect(
-        screen.getByText('Movimientos restantes: 20'),
-      ).toBeTruthy();
+      expect(screen.getByText('Movimientos restantes: 20')).toBeTruthy();
 
       click(4, 0);
 
@@ -299,13 +300,9 @@ describe('Game: resultado de la partida', function () {
       name: 'Has perdido',
     });
 
-    fireEvent.click(
-      within(dialog).getByRole('button', { name: 'Menú' }),
-    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Menú' }));
 
-    expect(
-      screen.getByRole('heading', { name: 'Menú Principal' }),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Menú Principal' })).toBeTruthy();
 
     expect(screen.queryByRole('dialog')).toBe(null);
   });
@@ -343,15 +340,11 @@ describe('Game: resultado de la partida', function () {
 
       expect(screen.queryByRole('dialog')).toBe(null);
 
-      expect(
-        screen.getByRole('heading', {
-          name: 'Siguiente de prueba',
-        }),
-      ).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Siguiente de prueba' })).toBeTruthy();
 
-      expect(
-        screen.getByText('Movimientos restantes: 20'),
-      ).toBeTruthy();
+      expect(screen.getByText('Movimientos restantes: 20')).toBeTruthy();
+
+      expect(screen.getByTestId('current-path').textContent).toBe('/play/next-test');
     } finally {
       levels.splice(levelCount);
     }
@@ -376,9 +369,7 @@ describe('Game: resultado de la partida', function () {
 
     expect(isSelected(4, 0)).toBe(false);
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Reiniciar' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
 
     expect(screen.getByText('Movimientos restantes: 20')).toBeTruthy();
 
@@ -400,13 +391,9 @@ describe('Game: resultado de la partida', function () {
 
     fireEvent(dialog, new Event('cancel', { cancelable: true }));
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Salir' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Salir' }));
 
-    expect(
-      screen.getByRole('heading', { name: 'Selección de Nivel' }),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Selección de Nivel' })).toBeTruthy();
   });
 
   it('no pide jugadas a la IA al cargar una partida ya terminada', async function () {
@@ -470,14 +457,10 @@ describe('Game: resultado de la partida', function () {
       renderGame(initial);
 
       await waitFor(function () {
-        expect(
-          screen.getByRole('dialog', { name: 'Has perdido' }),
-        ).toBeTruthy();
+        expect(screen.getByRole('dialog', { name: 'Has perdido' })).toBeTruthy();
       });
 
-      expect(
-        screen.getByText('Tu rey está en jaque mate.'),
-      ).toBeTruthy();
+      expect(screen.getByText('Tu rey está en jaque mate.')).toBeTruthy();
 
       expect(getAIMove).toHaveBeenCalledTimes(1);
       expect(screen.getByRole('status').textContent).toBe('');
@@ -518,14 +501,10 @@ describe('Game: resultado de la partida', function () {
       renderGame(initial);
 
       await waitFor(function () {
-        expect(
-          screen.getByRole('dialog', { name: 'Has perdido' }),
-        ).toBeTruthy();
+        expect(screen.getByRole('dialog', { name: 'Has perdido' })).toBeTruthy();
       });
 
-      expect(
-        screen.getByText('No tienes movimientos legales.'),
-      ).toBeTruthy();
+      expect(screen.getByText('No tienes movimientos legales.')).toBeTruthy();
 
       expect(getAIMove).toHaveBeenCalledTimes(1);
       expect(screen.getByRole('status').textContent).toBe('');

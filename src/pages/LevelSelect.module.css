@@ -99,3 +99,16 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Colores de los estados utilizando la paleta compartida. */
+.tarjeta.completado {
+  background: var(--verde);
+}
+
+.tarjeta.disponible {
+  background: var(--amarillo);
+}
+
+.tarjeta :global(.tarjeta__texto) {
+  color: inherit;
+}
