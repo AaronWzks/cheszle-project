@@ -69,7 +69,7 @@
 ### Aarón
 
 - [x] 3.A1 · Servicio de guardado (storage.js)
-- [ ] 3.A2 · Desbloqueo de niveles
+- [x] 3.A2 · Desbloqueo de niveles
 - [ ] 3.A3 · Pantalla de ajustes
 - [ ] 3.A4 · Tests del guardado
 

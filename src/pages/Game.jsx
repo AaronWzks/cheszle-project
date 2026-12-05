@@ -5,9 +5,10 @@ import { useGame } from '../state/GameContext';
 import HUD from '../components/HUD';
 import AIThinking from '../components/AIThinking';
 import { getAIMove, isCheckmate, hasAnyLegalMove } from '../engine';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Modal from '../components/Modal';
 import levels from '../engine/levels.json';
+import { loadProgress, saveProgress } from '../services/storage';
 
 const samePos = (a, b) => a !== null && a.x === b.x && a.y === b.y;
 
@@ -82,7 +83,7 @@ function GameResult() {
 
   function handleNextLevel() {
     if (nextLevelId !== null) {
-      dispatch({ type: 'START', levelId: nextLevelId });
+      navigate(`/play/${nextLevelId}`);
     }
   }
 
@@ -134,15 +135,63 @@ export default function Game() {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  // Recuerda la partida anterior para esperar al inicio del nivel de esta URL.
+  const [entry, setEntry] = useState({ id, initialState: state });
+
+  if (entry.id !== id) {
+    setEntry({ id, initialState: state });
+  }
+
   // 2.C4: ¿existe en levels.json un nivel con ese id?
   const levelExists = id === undefined || levels.some((level) => level.id === id);
 
+  // Comprueba el desbloqueo del nivel solicitado.
+  let requestedLevelId = id;
+
+  if (requestedLevelId === undefined) {
+    requestedLevelId = state.levelId;
+  }
+
+  const progress = loadProgress();
+  const levelUnlocked = progress.unlocked.includes(requestedLevelId);
+  const canPlay = levelExists && levelUnlocked;
+
+  const isCurrentLevel =
+    state.levelId === requestedLevelId && (id === undefined || state !== entry.initialState);
+
   // 2.C4: al entrar en la pantalla (o si cambia el id de la URL) empezamos ese nivel.
-  useEffect(() => {
-    if (id !== undefined && levels.some((level) => level.id === id)) {
-      dispatch({ type: 'START', levelId: id });
-    }
-  }, [id, dispatch]);
+  useEffect(
+    function () {
+      if (id !== undefined && canPlay) {
+        dispatch({ type: 'START', levelId: id });
+      }
+    },
+    [id, canPlay, dispatch],
+  );
+
+  // Guarda la victoria y desbloquea el siguiente nivel sin duplicados.
+  useEffect(
+    function () {
+      if (!canPlay || !isCurrentLevel || state.status !== 'won') {
+        return;
+      }
+
+      const savedProgress = loadProgress();
+
+      if (!savedProgress.completed.includes(state.levelId)) {
+        savedProgress.completed.push(state.levelId);
+      }
+
+      const nextLevelId = getNextLevelId(state.levelId);
+
+      if (nextLevelId !== null && !savedProgress.unlocked.includes(nextLevelId)) {
+        savedProgress.unlocked.push(nextLevelId);
+      }
+
+      saveProgress(savedProgress);
+    },
+    [canPlay, isCurrentLevel, state.status, state.levelId],
+  );
 
   // 2.C3 + 2.C4: la dificultad de la IA es la del nivel que se está jugando
   // (campo "difficulty" de levels.json). Si no se encuentra, fácil.
@@ -154,7 +203,7 @@ export default function Game() {
   // El reducer pone aiThinking a true en cuanto el jugador mueve y le toca a
   // las negras, y a false cuando las negras mueven.
   useEffect(() => {
-    if (!state.aiThinking) return;
+    if (!canPlay || !isCurrentLevel || !state.aiThinking) return;
 
     // AbortController = «botón de cancelar» del navegador. Su signal se pasa a getAIMove,
     // y al llamar a controller.abort() se termina el Worker.
@@ -188,7 +237,7 @@ export default function Game() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [state, difficulty, dispatch]);
+  }, [state, difficulty, dispatch, canPlay, isCurrentLevel]);
 
   /**
    * (a) casilla resaltada → mueve la pieza seleccionada;
@@ -214,7 +263,7 @@ export default function Game() {
     }
   }
 
-    // 2.C4: si alguien escribe a mano una URL con un id que no existe.
+  // 2.C4: si alguien escribe a mano una URL con un id que no existe.
   if (!levelExists) {
     return (
       <main className="pantalla pantalla--centrada">
@@ -224,6 +273,13 @@ export default function Game() {
         </button>
       </main>
     );
+  }
+  if (!levelUnlocked) {
+    return <Navigate to="/levels" replace />;
+  }
+
+  if (!isCurrentLevel) {
+    return null;
   }
 
   return (

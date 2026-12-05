@@ -1,9 +1,11 @@
 //Link es enlace interno para volver al menú (BOTON) - useNavigate sirve para cambiar de pantalla desde el codigo
-import { Link, useNavigate } from 'react-router-dom'; 
+import { Link, useNavigate } from 'react-router-dom';
 //Lista de levels.json
 import levels from '../engine/levels.json';
 //clases del nuevo CSS - con los CSS-Modules se escriben como styles.targeta y así no chocan con clases de otras pantallas
 import styles from './LevelSelect.module.css';
+// Permite acceder al progreso guardado
+import { loadProgress } from '../services/storage';
 
 /**
  * 2.C4 · Las tres secciones de la pantalla, en el orden en que se muestran.
@@ -53,16 +55,13 @@ function getObjectiveText(objective) {
 }
 
 /**
- * 2.C4 · Hueco preparado para el candado.
- * TODO 3.A2 (Aarón): devolver true si el nivel todavía no está desbloqueado
- * (por ejemplo, usando loadProgress().unlocked de services/storage.js).
- * De momento todos los niveles están abiertos.
+ *  Comprueba si el progreso permite jugar el nivel.
  * @param {string} levelId
+ * @param {import('../services/storage').Progress} progress
  * @returns {boolean}
  */
-function isLocked(levelId) {
-  void levelId; // se usará en la Fase 3; esta línea evita el aviso de "variable sin usar"
-  return false;
+function isLocked(levelId, progress) {
+  return !progress.unlocked.includes(levelId);
 }
 
 /** Ya agrupados una sola vez: levels.json no cambia mientras se usa la app. */
@@ -75,8 +74,12 @@ const LEVELS_BY_DIFFICULTY = groupByDifficulty(levels);
  */
 export default function LevelSelect() {
   const navigate = useNavigate();
+  const progress = loadProgress();
 
   function handleLevelClick(levelId) {
+    if (isLocked(levelId, progress)) {
+      return;
+    }
     navigate(`/play/${levelId}`);
   }
 
@@ -90,7 +93,8 @@ export default function LevelSelect() {
       </header>
 
       <main className="pantalla">
-        {SECTIONS.map((section) => {      //Crea una sección por cada dificultad con su titulo<h2>
+        {SECTIONS.map((section) => {
+          //Crea una sección por cada dificultad con su titulo<h2>
           const sectionLevels = LEVELS_BY_DIFFICULTY[section.key];
           const headingId = `seccion-${section.key}`;
 
@@ -105,23 +109,32 @@ export default function LevelSelect() {
               ) : (
                 <ul className={styles.rejilla}>
                   {sectionLevels.map((level) => {
-                    const locked = isLocked(level.id);
+                    const locked = isLocked(level.id, progress);
+                    const completed = progress.completed.includes(level.id);
+                    const classes = ['tarjeta', styles.tarjeta];
+
+                    if (!locked) {
+                      if (completed) {
+                        classes.push(styles.completado);
+                      } else {
+                        classes.push(styles.disponible);
+                      }
+                    }
 
                     return (
-                      <li key={level.id}> 
+                      <li key={level.id}>
                         <button
                           type="button"
-                          className={`tarjeta ${styles.tarjeta}`}
+                          className={classes.join(' ')}
                           disabled={locked}
                           onClick={() => handleLevelClick(level.id)}
                         >
                           <span className={styles.cabeceraTarjeta}>
                             <span className="tarjeta__titulo">{level.name}</span>
 
-                            {/* Hueco del candado: siempre ocupa su sitio para que
-                                las tarjetas no "salten" cuando Aarón lo active. */}
                             <span className={styles.candado} aria-hidden="true">
-                              {locked ? '🔒' : ''}
+                              {locked && '🔒'}
+                              {!locked && completed && '✔'}
                             </span>
                           </span>
 
@@ -130,6 +143,7 @@ export default function LevelSelect() {
                           </span>
 
                           {locked && <span className={styles.oculto}> (bloqueado)</span>}
+                          {completed && <span className={styles.oculto}> (completado)</span>}
                         </button>
                       </li>
                     );
