@@ -5,7 +5,7 @@ import { useGame } from '../state/GameContext';
 import HUD from '../components/HUD';
 import AIThinking from '../components/AIThinking';
 import { getAIMove, isCheckmate, hasAnyLegalMove } from '../engine';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Modal from '../components/Modal';
 import levels from '../engine/levels.json';
 
@@ -129,10 +129,25 @@ function GameResult() {
 export default function Game() {
   const { state, dispatch } = useGame();
 
-  // 2.C3: dificultad de la IA. Cuando exista la pantalla de selección (2.C4)
-  // vendrá en el estado; mientras tanto, fácil.
-  // Para probar otra dificultad, cambia 'easy' por 'medium' o 'hard'.
-  const difficulty = state.difficulty ?? 'hard';
+  // 2.C4: id del nivel que viene en la URL. En /play/easy-1 → id = 'easy-1'.
+  // En la ruta antigua /game no hay id, así que vale undefined.
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  // 2.C4: ¿existe en levels.json un nivel con ese id?
+  const levelExists = id === undefined || levels.some((level) => level.id === id);
+
+  // 2.C4: al entrar en la pantalla (o si cambia el id de la URL) empezamos ese nivel.
+  useEffect(() => {
+    if (id !== undefined && levels.some((level) => level.id === id)) {
+      dispatch({ type: 'START', levelId: id });
+    }
+  }, [id, dispatch]);
+
+  // 2.C3 + 2.C4: la dificultad de la IA es la del nivel que se está jugando
+  // (campo "difficulty" de levels.json). Si no se encuentra, fácil.
+  const currentLevel = levels.find((level) => level.id === state.levelId);
+  const difficulty = currentLevel ? currentLevel.difficulty : 'easy';
 
   // 2.C1 + 2.C2 + 2.C3: cuando la IA tiene que pensar (aiThinking), juega sola.
   // La IA piensa en un Web Worker, así que la pantalla no se congela.
@@ -197,6 +212,18 @@ export default function Game() {
     } else {
       dispatch({ type: 'DESELECT' });
     }
+  }
+
+    // 2.C4: si alguien escribe a mano una URL con un id que no existe.
+  if (!levelExists) {
+    return (
+      <main className="pantalla pantalla--centrada">
+        <h1>Ese nivel no existe</h1>
+        <button type="button" className="btn btn--principal" onClick={() => navigate('/levels')}>
+          Elegir otro nivel
+        </button>
+      </main>
+    );
   }
 
   return (
