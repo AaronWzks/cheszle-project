@@ -9,6 +9,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Modal from '../components/Modal';
 import levels from '../engine/levels.json';
 import { loadProgress, saveProgress } from '../services/storage';
+import { playMoveSound } from '../services/sound';
 
 const samePos = (a, b) => a !== null && a.x === b.x && a.y === b.y;
 
@@ -216,6 +217,8 @@ export default function Game() {
 
         if (move) {
           dispatch({ type: 'MOVE', move }); // MOVE ya pone aiThinking a false
+          dispatch({ type: 'MOVE', move });
+          playMoveSound();
         } else {
           // La IA no tiene jugadas: quitamos el indicador para no bloquear el tablero.
           dispatch({ type: 'SET_AI_THINKING', value: false });
@@ -256,6 +259,11 @@ export default function Game() {
 
     if (isTarget) {
       dispatch({ type: 'MOVE', move: { from: state.selected, to: pos } });
+      dispatch({
+        type: 'MOVE',
+        move: { from: state.selected, to: pos },
+      });
+      playMoveSound();
     } else if (piece && piece.color === state.turn && !samePos(state.selected, pos)) {
       dispatch({ type: 'SELECT', square: pos });
     } else {

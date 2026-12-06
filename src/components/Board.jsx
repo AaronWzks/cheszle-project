@@ -1,6 +1,7 @@
 import { useGame } from '../state/GameContext';
 import Square from './Square';
 import styles from './Board.module.css';
+import { loadProgress } from '../services/storage';
 
 /**
  * Dibuja el tablero del estado compartido, con y = 0 arriba.
@@ -10,6 +11,7 @@ import styles from './Board.module.css';
  */
 export default function Board({ onSquareClick, disabled = false }) {
   const { state } = useGame();
+  const settings = loadProgress().settings;
 
   //Saca la ultima jugada del estado
   //?? null significa "si no existe, usa null". 
@@ -29,7 +31,7 @@ export default function Board({ onSquareClick, disabled = false }) {
     >
       {state.board.map((fila, y) =>
         fila.map((piece, x) => {
-          const isHighlighted = state.highlights.some((pos) => pos.x === x && pos.y === y);
+          const isHighlighted =  settings.hints && state.highlights.some((pos) => pos.x === x && pos.y === y);
 
           const isSelected =
             state.selected !== null && state.selected.x === x && state.selected.y === y;
