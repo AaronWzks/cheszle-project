@@ -118,7 +118,7 @@ describe('Game: progreso y acceso a niveles', function () {
     expect(loadProgress()).toEqual({
       unlocked: ['easy-1', 'already-open', next.id],
       completed: ['already-completed', 'easy-1'],
-      settings: { sound: false, hints: false },
+      settings: { sound: false, hints: false, animations: true },
     });
   });
 
@@ -160,7 +160,7 @@ describe('Game: progreso y acceso a niveles', function () {
     expect(loadProgress()).toEqual({
       unlocked: ['easy-1', next.id],
       completed: ['easy-1', 'completed-between-visits'],
-      settings: { sound: false, hints: true },
+      settings: { sound: false, hints: true, animations: true },
     });
   });
 

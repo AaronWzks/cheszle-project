@@ -3,7 +3,7 @@
  * @typedef {object} Progress
  * @property {string[]} unlocked Identificadores de los niveles desbloqueados.
  * @property {string[]} completed Identificadores de los niveles superados.
- * @property {{ sound: boolean, hints: boolean }} settings Ajustes del jugador.
+ * @property {{ sound: boolean, hints: boolean, animations: boolean }} settings Ajustes del jugador.
  */
 
 const STORAGE_KEY = 'chess-progress-v1';
@@ -19,6 +19,7 @@ function createDefaultProgress() {
     settings: {
       sound: true,
       hints: true,
+      animations: true,
     },
   };
 }

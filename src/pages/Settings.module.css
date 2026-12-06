@@ -1,0 +1,52 @@
+.back {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+
+.option {
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.toggle {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 60px;
+  height: 30px;
+}
+
+.checkbox {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.track {
+  display: block;
+}
+
+.checkbox:checked + .track {
+  background: var(--verde);
+}
+
+.checkbox:checked + .track::after {
+  left: 34px;
+}
+
+.checkbox:focus-visible + .track {
+  outline: 3px solid var(--amarillo);
+  outline-offset: 3px;
+}
