@@ -68,8 +68,15 @@
   /* Espacios (escala de 8 en 8) */
   --e1: 8px;  --e2: 16px;  --e3: 24px;  --e4: 32px;  --e5: 48px;
 
-  /* Tablero: tamaño de casilla (70px en escritorio, se reduce en móvil) */
-  --casilla: 52px;
+   /* Tablero: el tamaño de casilla depende de la pantalla.
+     min() elige el MÁS PEQUEÑO de los tres valores:
+       11vw = 11 % del ancho de la ventana  (8 casillas = 88 % del ancho)
+       9vh  = 9 % del alto de la ventana    (8 casillas = 72 % del alto)
+       72px = tope: en pantallas grandes la casilla no crece más
+     --casilla es el nombre que ya usan Board, Square y este archivo;
+     la igualamos a --square-size para no tener que renombrar nada. */
+  --square-size: min(11vw, 9vh, 72px);
+  --casilla: var(--square-size);
 }
 
 /* --------------------------------------------------------------------------
@@ -105,9 +112,9 @@ h1, h2, h3, p { margin: 0; }
   height: var(--alto-cabecera);
   background: var(--barra);
   display: grid;
-  grid-template-columns: 40px 1fr 40px;       /* botón | título | botón */
+  grid-template-columns: 48px 1fr 48px;   /* botón | título | botón  48 es lo que miden los botones*/
   align-items: center;
-  padding: 0 var(--e2);
+  padding: 0 var(--e2); 
 }
 .cabecera__titulo { text-align: center; font-size: var(--t-h2); }
 
@@ -376,7 +383,7 @@ input[type="range"] { width: 100%; accent-color: var(--verde); }
    12. RESPONSIVE (móvil): se aplica cuando la pantalla mide 700px o menos
    -------------------------------------------------------------------------- */
 @media (max-width: 700px) {
-  :root { --casilla: calc((100vw - 48px) / 8); }   /* el tablero ocupa todo el ancho */
+  
   .pantalla { padding: var(--e2) 12px; }
   .partida { grid-template-columns: 1fr; gap: var(--e2); }
   .partida__der { order: 2; }
