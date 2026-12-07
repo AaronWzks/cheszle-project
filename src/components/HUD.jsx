@@ -128,7 +128,9 @@ export default function HUD(props) {
           )}
         </section>
 
-        {props.children}
+        {/* 3.C3: envolvemos el tablero (y el aviso de la IA) en un div para
+            poder colocarlo al lado del HUD en escritorio y debajo en móvil. */}
+        <div className={styles.boardArea}>{props.children}</div>
       </main>
     </div>
   );
