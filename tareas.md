@@ -82,10 +82,10 @@
 
 ### MªJosé
 
-- [ ] 3.C1 · Diseñar todos los niveles (levels.json)
-- [ ] 3.C2 · Menú principal
-- [ ] 3.C3 · Diseño responsive final
-- [ ] 3.C4 · Tests de los niveles
+- [x] 3.C1 · Diseñar todos los niveles (levels.json)
+- [x] 3.C2 · Menú principal
+- [x] 3.C3 · Diseño responsive final
+- [x] 3.C4 · Tests de los niveles
 
 ## Fase 4 — Pulido, testing y entrega
 
