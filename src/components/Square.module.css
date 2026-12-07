@@ -58,6 +58,13 @@
 }
 
 
+/* 3.B3: muro de ladrillos que llena toda la casilla, para no confundirlo con una pieza.
+   El color de fondo solo se ve si la imagen no carga. */
+.obstacle {
+  background: var(--muro) url('../assets/obstacle.svg') center / 100% 100% no-repeat;
+  cursor: not-allowed;
+}
+
 .selected {
   box-shadow: inset 0 0 0 4px var(--texto-oscuro);
 }

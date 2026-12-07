@@ -81,3 +81,20 @@ describe('Board · última jugada', function () {
     expect(img.style.getPropertyValue('--dy')).toBe('-1');
   });
 });
+
+describe('Board · obstáculos (3.B3)', function () {
+  it('dibuja el muro solo en las casillas bloqueadas y desactiva su clic', function () {
+    const onSquareClick = vi.fn();
+    renderBoard(onSquareClick); // el estado de ejemplo tiene un obstáculo en (3, 4)
+
+    const casillas = screen.getAllByRole('button');
+    const muro = casillas[4 * 8 + 3];
+
+    expect(casillas.filter((casilla) => /obstacle/.test(casilla.className))).toEqual([muro]);
+    expect(casillas.filter((casilla) => casilla.disabled)).toEqual([muro]);
+    expect(muro.textContent).toContain('Obstáculo');
+
+    fireEvent.click(muro);
+    expect(onSquareClick).not.toHaveBeenCalled();
+  });
+});

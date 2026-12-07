@@ -10,6 +10,7 @@ import styles from './Square.module.css';
  * @param {boolean} [props.isHighlighted=false] Es un destino resaltado.
  * @param {boolean} [props.isSelected=false] Es la casilla seleccionada.
  * @param {boolean} [props.isTarget=false] Es la casilla objetivo del nivel.
+ * @param {boolean} [props.isObstacle=false] Está bloqueada: se dibuja un muro y no se puede pulsar.
  * @param {boolean} [props.isLastMove=false] Es el origen o el destino de la última jugada.
  * @param {import('../engine/mockState.js').Position | null} [props.moveFrom=null]
  *   Si la pieza acaba de llegar aquí, casilla desde la que viene (para animarla).
@@ -40,6 +41,7 @@ export default function Square(props) {
   //Leemos las dos props nuevas. === true hace que, si no nos la pasan, valga false.
   const isLastMove = props.isLastMove === true;
   const moveFrom = props.moveFrom ?? null;
+  const isObstacle = props.isObstacle === true;
 
   const onClick = props.onClick;
 
@@ -65,14 +67,25 @@ export default function Square(props) {
     classes.push(styles.lastMove);
   }
 
+  if (isObstacle) {
+    classes.push(styles.obstacle);
+  }
+
   if (isSelected) {
     classes.push(styles.selected);
   }
 
   return (
-    <button type="button" className={classes.join(' ')} aria-pressed={isSelected} onClick={onClick}>
+    <button
+      type="button"
+      className={classes.join(' ')}
+      aria-pressed={isSelected}
+      disabled={isObstacle}
+      onClick={onClick}
+    >
       <span className={styles.coordinates}>
         Casilla ({x}, {y}){isTarget && ' — Casilla objetivo'}
+        {isObstacle && ' — Obstáculo'}
       </span>
 
       {/* DE AARÓN: estrella en la casilla objetivo */}

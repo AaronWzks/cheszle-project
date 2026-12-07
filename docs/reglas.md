@@ -136,6 +136,7 @@ Al seleccionar, el reducer guarda la casilla en `state.selected` y sus movimient
 - **Casilla seleccionada**: borde interior oscuro.
 - **Destino vacío**: un punto azul en el centro.
 - **Destino con pieza enemiga** (captura): un anillo azul alrededor de la pieza.
+- **Obstáculo**: un muro de ladrillos que llena la casilla. No se puede pulsar.
 
 Tras mover o deseleccionar, `selected` vuelve a `null` y `highlights` a `[]`.
 
@@ -144,7 +145,6 @@ Tras mover o deseleccionar, `selected` vuelve a `null` y `highlights` a `[]`.
 | Qué | Dónde se hará |
 |---|---|
 | Garantizar que los obstáculos no hagan imposible el nivel | Fase 3, tarea 3.B2 |
-| Dibujar los obstáculos | Fase 3, tarea 3.B3 |
 | Ganar o perder el nivel (`checkStatus`) | Fase 2, tarea 2.A1 |
 | Jugadas de la IA | Fase 2, tareas 2.B1–2.B3 |
 | Enroque, captura al paso y elegir pieza al coronar | No están previstos |
