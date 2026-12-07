@@ -2,17 +2,16 @@
  * CONTRATO DEL MOTOR
  *
  * Estas son las únicas funciones que la interfaz (state/, components/, pages/)
- * puede pedirle al motor. De momento devuelven datos falsos (mocks) pero con la
- * forma definitiva, así la UI se puede programar en paralelo. Cuando el motor
- * real esté listo solo cambia lo de dentro de cada función, no cómo se llama.
+ * puede pedirle al motor. Si cambia el motor, solo cambia lo de dentro de cada
+ * función, no cómo se llama.
  *
  * Regla de oro: este archivo (y toda la carpeta engine/) NO importa nada de React.
  * Todas las funciones son puras: nunca modifican el estado que reciben.
  *
  * Tipos (GameState, Position, Move...): ver ./mockState.js y docs/estado.md.
  */
-import { createMockState } from './mockState';
-import { getPiece, movePiece, setPiece } from './board';
+import levels from './levels.json';
+import { createBoard, getPiece, movePiece, setPiece } from './board';
 import {
   getLegalMoves as rulesGetLegalMoves,
   isLegalMove,
@@ -33,13 +32,32 @@ export { isInCheck, isCheckmate, hasAnyLegalMove } from './rules';
 /** @typedef {'easy' | 'medium' | 'hard'} Difficulty */
 
 /**
- * Crea una partida nueva a partir de un nivel.
+ * Crea una partida nueva a partir de un nivel de levels.json (ver docs/niveles.md).
+ * Cada llamada devuelve datos independientes: nunca comparte objetos con el nivel.
  * @param {string} levelId Ej.: 'easy-1'
  * @returns {GameState} Estado inicial de la partida.
+ * @throws {RangeError} Si no existe ningún nivel con ese id.
  */
 export function createGame(levelId) {
-  // TODO (Fase 1): cargar el nivel desde levels.json y colocar sus piezas.
-  return { ...createMockState(), levelId };
+  const level = levels.find(({ id }) => id === levelId);
+  if (!level) throw new RangeError(`Nivel desconocido: ${levelId}.`);
+
+  let board = createBoard(level.size.width, level.size.height);
+  for (const { x, y, ...piece } of level.pieces) {
+    board = setPiece(board, { x, y }, piece);
+  }
+
+  return {
+    levelId,
+    board,
+    obstacles: [], // TODO (3.B1): generar level.obstacles.count casillas al azar.
+    turn: 'white',
+    objective: structuredClone(level.objective),
+    moveCount: 0,
+    maxMoves: level.maxMoves,
+    history: [],
+    status: 'playing',
+  };
 }
 
 /**

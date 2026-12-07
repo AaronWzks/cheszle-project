@@ -1,10 +1,16 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { gameReducer, createInitialState, DEFAULT_LEVEL_ID } from './gameReducer';
 import { createMockState } from '../engine/mockState';
 import { createBoard } from '../engine/board';
+import levels from '../engine/levels.json';
 
 const KING = { x: 4, y: 0 };
 const EMPTY = { x: 0, y: 0 };
+const originalLevelCount = levels.length;
+
+afterEach(() => {
+  levels.splice(originalLevelCount);
+});
 
 describe('createInitialState', () => {
   it('sin partida crea el nivel por defecto', () => {
@@ -29,9 +35,11 @@ describe('createInitialState', () => {
 
 describe('gameReducer', () => {
   it('START crea una partida del nivel pedido, sin selección', () => {
+    levels.push({ ...structuredClone(levels[0]), id: 'test-level', maxMoves: 3 });
     const previous = { ...createInitialState(), selected: KING, highlights: [EMPTY] };
-    const state = gameReducer(previous, { type: 'START', levelId: 'medium-2' });
-    expect(state.levelId).toBe('medium-2');
+    const state = gameReducer(previous, { type: 'START', levelId: 'test-level' });
+    expect(state.levelId).toBe('test-level');
+    expect(state.maxMoves).toBe(3);
     expect(state.selected).toBe(null);
     expect(state.highlights).toEqual([]);
   });
@@ -86,7 +94,7 @@ describe('gameReducer', () => {
     const snapshot = structuredClone(previous);
     gameReducer(previous, { type: 'SELECT', square: KING });
     gameReducer(previous, { type: 'MOVE', move: { from: KING, to: { x: 4, y: 1 } } });
-    gameReducer(previous, { type: 'START', levelId: 'medium-2' });
+    gameReducer(previous, { type: 'START', levelId: DEFAULT_LEVEL_ID });
     expect(previous).toEqual(snapshot);
   });
 

@@ -1,8 +1,76 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createGame, getLegalMoves, applyMove, checkStatus, getAIMove } from './index';
-import { MOCK_STATE, createMockState } from './mockState';
+import levels from './levels.json';
+import { createMockState } from './mockState';
 import { createBoard } from './board';
 import { hasAnyLegalMove } from './rules';
+
+// Nivel distinto de easy-1 en todo: tamaño no cuadrado, piezas, objetivo y límite.
+const TEST_LEVEL = {
+  id: 'medium-test',
+  name: 'Nivel de prueba',
+  difficulty: 'medium',
+  size: { width: 6, height: 5 },
+  objective: { type: 'checkmate' },
+  pieces: [
+    { id: 'w-king', type: 'king', color: 'white', x: 0, y: 0 },
+    { id: 'w-queen', type: 'queen', color: 'white', x: 5, y: 1 },
+    { id: 'b-king', type: 'king', color: 'black', x: 3, y: 4 },
+  ],
+  obstacles: { count: 2 },
+  maxMoves: 7,
+};
+
+describe('createGame', () => {
+  const originalLevelCount = levels.length;
+
+  beforeEach(() => {
+    levels.push(structuredClone(TEST_LEVEL));
+  });
+
+  afterEach(() => {
+    levels.splice(originalLevelCount);
+  });
+
+  it('crea la partida con los datos del nivel pedido', () => {
+    const board = createBoard(6, 5);
+    board[0][0] = { id: 'w-king', type: 'king', color: 'white' };
+    board[1][5] = { id: 'w-queen', type: 'queen', color: 'white' };
+    board[4][3] = { id: 'b-king', type: 'king', color: 'black' };
+
+    expect(createGame('medium-test')).toEqual({
+      levelId: 'medium-test',
+      board,
+      obstacles: [],
+      turn: 'white',
+      objective: { type: 'checkmate' },
+      moveCount: 0,
+      maxMoves: 7,
+      history: [],
+      status: 'playing',
+    });
+  });
+
+  it('easy-1 coincide con el estado de ejemplo, sin obstáculos hasta la 3.B1', () => {
+    expect(createGame('easy-1')).toEqual({ ...createMockState(), obstacles: [] });
+  });
+
+  it.each(['no-existe', undefined])('lanza un error claro si el nivel es %s', (levelId) => {
+    expect(() => createGame(levelId)).toThrow(RangeError);
+    expect(() => createGame(levelId)).toThrow(`Nivel desconocido: ${levelId}.`);
+  });
+
+  it('modificar una partida no afecta al nivel ni a otras partidas', () => {
+    const snapshot = structuredClone(levels);
+    const game = createGame('easy-1');
+    game.board[0][4].type = 'queen';
+    game.board[0][0] = { id: 'x', type: 'pawn', color: 'white' };
+    game.objective.target.x = 0;
+
+    expect(levels).toEqual(snapshot);
+    expect(createGame('easy-1')).toEqual({ ...createMockState(), obstacles: [] });
+  });
+});
 
 describe('contrato del motor', () => {
   it('createGame devuelve un estado con la forma acordada', () => {
@@ -18,18 +86,6 @@ describe('contrato del motor', () => {
     state.board.forEach((row) => expect(row).toHaveLength(8));
     expect(Array.isArray(state.obstacles)).toBe(true);
     expect(state.objective.type).toBe('reachSquare');
-  });
-
-  it('createGame usa el levelId recibido', () => {
-    expect(createGame('medium-2').levelId).toBe('medium-2');
-  });
-
-  it('createGame devuelve copias independientes', () => {
-    const a = createGame('easy-1');
-    const b = createGame('easy-1');
-    a.board[0][0] = { id: 'x', type: 'pawn', color: 'white' };
-    expect(b.board[0][0]).toBe(null);
-    expect(MOCK_STATE.board[0][0]).toBe(null);
   });
 
   it('getLegalMoves devuelve una lista de posiciones', () => {
