@@ -75,6 +75,10 @@ export function getLegalMoves(state, from) {
  * mueve la pieza, cambia el turno, suma la jugada y la guarda en el historial.
  * Si un peón llega a la última fila corona en dama (conserva su id).
  *
+ * Si las negras se quedan sin jugadas en un nivel reachSquare, pasan: el turno
+ * sigue siendo de las blancas. En los niveles checkmate no pasan, porque ahí la
+ * partida termina (ver checkStatus).
+ *
  * Si la jugada no es válida (no hay pieza, no es su turno o no es legal)
  * devuelve el MISMO estado sin cambios, para que la UI no se rompa.
  * @param {GameState} state
@@ -92,10 +96,15 @@ export function applyMove(state, move) {
     board = setPiece(board, to, { ...piece, type: 'queen' });
   }
 
+  const blackPasses =
+    state.turn === 'white' &&
+    state.objective.type === 'reachSquare' &&
+    !hasAnyLegalMove({ ...state, board }, 'black');
+
   return {
     ...state,
     board,
-    turn: state.turn === 'white' ? 'black' : 'white',
+    turn: state.turn === 'white' && !blackPasses ? 'black' : 'white',
     moveCount: state.turn === 'white' ? state.moveCount + 1 : state.moveCount,
     history: [...state.history, { from, to }],
   };
@@ -104,6 +113,7 @@ export function applyMove(state, move) {
 /**
  * Comprueba cómo va la partida. Cumplir el objetivo tiene prioridad.
  * El mate y la falta de jugadas del jugador se comprueban en su turno.
+ * En los niveles checkmate, dejar a las negras sin jugadas y sin mate es perder.
  * El límite solo se supera cuando moveCount es mayor que maxMoves.
  * @param {GameState} state
  * @returns {Status} 'playing' | 'won' | 'lost'
@@ -121,6 +131,8 @@ export function checkStatus(state) {
     if (!hasAnyLegalMove(state, 'white')) {
       return 'lost';
     }
+  } else if (state.objective.type === 'checkmate' && !hasAnyLegalMove(state, 'black')) {
+    return 'lost';
   }
 
   if (state.moveCount > state.maxMoves) {

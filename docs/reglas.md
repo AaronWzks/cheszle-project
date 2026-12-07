@@ -105,6 +105,11 @@ Antes comprueba que la jugada sea válida: que haya una pieza en el origen, que 
 
 Si la pieza es un peón y llega a la última fila (`y = 7` las blancas, `y = 0` las negras), se convierte en **dama** y conserva su `id`.
 
+**Negras sin jugadas.** Si después de mover las blancas las negras no tienen ninguna jugada legal, depende del objetivo del nivel:
+
+- `reachSquare`: las negras **pasan** y el turno sigue siendo de las blancas.
+- `checkmate`: la partida termina. Si es jaque mate, el jugador gana; si es ahogado, pierde (ver [objetivos.md](objetivos.md#resultado-de-la-partida)).
+
 ## 5. Clics en el tablero
 
 La pantalla de juego (`Game.jsx`) decide qué hacer con cada clic y se lo pide al reducer con una acción:

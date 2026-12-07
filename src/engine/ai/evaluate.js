@@ -60,7 +60,10 @@ function objectivePenalty(state) {
  */
 export function outcome(state) {
   if (isObjectiveMet(state)) return 'won';
-  if (state.turn === 'white' && !hasAnyLegalMove(state, 'white')) return 'lost';
+  // Las blancas sin jugadas pierden siempre; las negras sin jugadas (y sin mate)
+  // también hacen perder al jugador, pero solo en los niveles checkmate.
+  const noMovesEndsGame = state.turn === 'white' || state.objective.type === 'checkmate';
+  if (noMovesEndsGame && !hasAnyLegalMove(state, state.turn)) return 'lost';
   if (state.moveCount > state.maxMoves) return 'lost';
   return 'playing';
 }

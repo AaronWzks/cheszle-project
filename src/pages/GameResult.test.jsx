@@ -234,6 +234,53 @@ describe('Game: resultado de la partida', function () {
     expect(within(dialog).getByText('No tienes movimientos legales.')).toBeTruthy();
   });
 
+  it('ahogar a las negras en un nivel de jaque mate abre la derrota y explica el motivo', function () {
+    const initial = createMockState();
+
+    initial.objective = { type: 'checkmate' };
+    initial.board = createBoard(8, 8);
+    initial.board[7][0] = { id: 'b-king', type: 'king', color: 'black' };
+    initial.board[5][2] = { id: 'w-queen', type: 'queen', color: 'white' };
+    initial.board[0][7] = { id: 'w-king', type: 'king', color: 'white' };
+
+    renderGame(initial);
+    click(2, 5);
+    click(2, 6);
+
+    const dialog = screen.getByRole('dialog', { name: 'Has perdido' });
+
+    expect(
+      within(dialog).getByText('Has dejado a las negras sin movimientos, pero sin jaque mate.'),
+    ).toBeTruthy();
+  });
+
+  it('tras capturar la última pieza negra el jugador sigue moviendo sin esperar a la IA', async function () {
+    const getAIMove = vi.spyOn(engine, 'getAIMove');
+
+    try {
+      const initial = createMockState();
+
+      initial.board = createBoard(8, 8);
+      initial.board[5][4] = { id: 'w-king', type: 'king', color: 'white' };
+      initial.board[6][4] = { id: 'b-rook-1', type: 'rook', color: 'black' };
+
+      renderGame(initial);
+      click(4, 5);
+      click(4, 6);
+      await waitForAITimer();
+
+      expect(getAIMove).not.toHaveBeenCalled();
+      expect(screen.getByText('Tu turno')).toBeTruthy();
+
+      click(4, 6);
+      click(4, 7);
+
+      expect(screen.getByRole('dialog', { name: '¡Nivel superado!' })).toBeTruthy();
+    } finally {
+      getAIMove.mockRestore();
+    }
+  });
+
   it('superar el límite muestra la derrota sin pedir IA y Reintentar reinicia el mismo nivel', async function () {
     const getAIMove = vi.spyOn(engine, 'getAIMove');
 

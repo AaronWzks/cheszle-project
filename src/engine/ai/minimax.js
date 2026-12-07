@@ -41,7 +41,8 @@ export function minimax(state, depth, alpha = -Infinity, beta = Infinity) {
   if (depth <= 0 || outcome(state) !== 'playing') return score(state, depth);
 
   const moves = getAllLegalMoves(state, state.turn);
-  // Sin jugadas pero sin terminar (p. ej. negras ahogadas): se puntúa tal cual.
+  // Sin jugadas pero sin terminar (negras sin jugadas en reachSquare): applyMove ya
+  // pasa el turno, así que solo ocurre si la posición inicial es así. Se puntúa tal cual.
   if (moves.length === 0) return score(state, depth);
 
   if (state.turn === 'black') {

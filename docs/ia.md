@@ -23,6 +23,7 @@ Si la partida ya ha acabado, la nota es extrema y no se mira nada más:
 |---|---|
 | El jugador cumple el objetivo (llega a la casilla o da mate) | **−100 000** |
 | El jugador no tiene jugadas en su turno (mate o ahogado) | **+100 000** |
+| El jugador ahoga a las negras en un nivel de jaque mate | **+100 000** |
 | El jugador supera el límite de jugadas | **+100 000** |
 
 Son los mismos criterios que usa `checkStatus` para decidir si la partida está ganada o perdida.

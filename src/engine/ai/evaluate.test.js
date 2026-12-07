@@ -121,6 +121,17 @@ describe('evaluate · fin de partida', () => {
     expect(evaluate(state)).toBe(WIN_SCORE);
   });
 
+  it('con las negras ahogadas gana la IA en checkmate, pero no en reachSquare', () => {
+    const entries = [
+      [0, 7, B('king')],
+      [2, 6, W('queen')],
+      [7, 0, W('king')],
+    ];
+    const objective = { type: 'reachSquare', target: { x: 0, y: 0 } };
+    expect(evaluate(stateWith(entries, { turn: 'black' }))).toBe(WIN_SCORE);
+    expect(evaluate(stateWith(entries, { turn: 'black', objective }))).toBe(-VALUES.queen);
+  });
+
   it('devuelve -WIN_SCORE si las negras están en jaque mate', () => {
     const state = stateWith([
       [0, 7, B('king')],
