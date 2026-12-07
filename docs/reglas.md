@@ -24,7 +24,7 @@ getMoves(board, from, piece, obstacles) // → lista de casillas destino [{ x, y
 
 Estas funciones solo miran **cómo se mueve la pieza**: no comprueban si el rey queda en jaque (eso es el paso 2).
 
-Un **obstáculo** (`state.obstacles`) es un muro para los dos colores: ninguna pieza puede pararse en él, capturarlo ni atravesarlo. La excepción es el caballo, que puede saltar por encima, pero no caer en él. Como cortan el paso, los obstáculos también tapan los jaques.
+Un **obstáculo** (`state.obstacles`) es un muro para los dos colores: ninguna pieza puede pararse en él, capturarlo ni atravesarlo. La excepción es el caballo, que puede saltar por encima, pero no caer en él. Como cortan el paso, los obstáculos también tapan los jaques. Cómo se colocan está en [obstaculos.md](obstaculos.md).
 
 Hay dos formas de moverse, y cada una tiene su función auxiliar en `pieces/slide.js`:
 
@@ -144,7 +144,6 @@ Tras mover o deseleccionar, `selected` vuelve a `null` y `highlights` a `[]`.
 
 | Qué | Dónde se hará |
 |---|---|
-| Garantizar que los obstáculos no hagan imposible el nivel | Fase 3, tarea 3.B2 |
 | Ganar o perder el nivel (`checkStatus`) | Fase 2, tarea 2.A1 |
 | Jugadas de la IA | Fase 2, tareas 2.B1–2.B3 |
 | Enroque, captura al paso y elegir pieza al coronar | No están previstos |

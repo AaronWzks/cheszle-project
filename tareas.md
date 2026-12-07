@@ -76,9 +76,9 @@
 ### Adri
 
 - [x] 3.B1 · Generación aleatoria de obstáculos (obstacles.js)
-- [ ] 3.B2 · Garantizar que el nivel sea resoluble
+- [x] 3.B2 · Garantizar que el nivel sea resoluble
 - [x] 3.B3 · Visual de los obstáculos
-- [ ] 3.B4 · Tests y documentación de obstáculos
+- [x] 3.B4 · Tests y documentación de obstáculos
 
 ### MªJosé
 

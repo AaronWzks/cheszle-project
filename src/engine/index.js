@@ -19,7 +19,7 @@ import {
   hasAnyLegalMove,
 } from './rules';
 import { isObjectiveMet } from './objectives';
-import { generateObstacles, getForbiddenSquares } from './obstacles';
+import { createObstacles } from './obstacles';
 
 import { chooseMove } from './ai/chooseMove';
 import { DEPTH, RANDOM_MOVE_CHANCE } from './ai/config';
@@ -34,7 +34,7 @@ export { isInCheck, isCheckmate, hasAnyLegalMove } from './rules';
 
 /**
  * Crea una partida nueva a partir de un nivel de levels.json (ver docs/niveles.md).
- * Los obstáculos se colocan al azar: cambian en cada partida.
+ * Los obstáculos se colocan al azar, sin hacer imposible el nivel (docs/obstaculos.md).
  * Cada llamada devuelve datos independientes: nunca comparte objetos con el nivel.
  * @param {string} levelId Ej.: 'easy-1'
  * @returns {GameState} Estado inicial de la partida.
@@ -52,11 +52,7 @@ export function createGame(levelId) {
   return {
     levelId,
     board,
-    obstacles: generateObstacles(
-      board,
-      level.obstacles.count,
-      getForbiddenSquares(board, level.objective),
-    ),
+    obstacles: createObstacles(board, level.obstacles.count, level.objective),
     turn: 'white',
     objective: structuredClone(level.objective),
     moveCount: 0,
