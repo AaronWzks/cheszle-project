@@ -1,6 +1,6 @@
 # Niveles (`levels.json`)
 
-Los niveles del juego se definen como datos en [`src/engine/levels.json`](../src/engine/levels.json), así se pueden añadir o cambiar sin tocar código. El archivo es una lista con un objeto por nivel, y en la Fase 1 `createGame(levelId)` convertirá cada uno en un [`GameState`](estado.md).
+Los niveles del juego se definen como datos en [`src/engine/levels.json`](../src/engine/levels.json), así se pueden añadir o cambiar sin tocar código. El archivo es una lista con un objeto por nivel, y `createGame(levelId)` ([`src/engine/index.js`](../src/engine/index.js)) convierte el nivel pedido en un [`GameState`](estado.md). Si el id no existe, lanza un `RangeError`.
 
 ## Ejemplo
 
@@ -49,7 +49,7 @@ Los niveles del juego se definen como datos en [`src/engine/levels.json`](../src
 | `id` | `levelId` |
 | `size` y `pieces` | `board`: matriz `[y][x]` donde cada pieza guarda `id`, `type` y `color` |
 | `objective` | `objective` |
-| `obstacles.count` | `obstacles`: lista de casillas `{ x, y }` elegidas al azar |
+| `obstacles.count` | `obstacles`: lista de casillas `{ x, y }` elegidas al azar. De momento siempre `[]`: se generarán en la tarea 3.B1 |
 | `maxMoves` | `maxMoves` |
 
 El resto del estado empieza siempre igual: `turn: 'white'`, `moveCount: 0`, `history: []` y `status: 'playing'`.

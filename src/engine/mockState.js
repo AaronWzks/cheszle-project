@@ -1,7 +1,7 @@
 /**
  * Estado de partida de ejemplo (mock) con la forma acordada en docs/estado.md.
- * Lo usan el contrato del motor (engine/index.js) y los tests/UI mientras el
- * motor real no esté terminado. Corresponde al nivel 'easy-1'.
+ * Solo lo usan los tests: las partidas reales las crea createGame (engine/index.js)
+ * a partir de levels.json. Corresponde al nivel 'easy-1', con un obstáculo de ejemplo.
  */
 
 /**
