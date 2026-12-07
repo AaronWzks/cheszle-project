@@ -193,3 +193,44 @@ describe('inmutabilidad', () => {
     }
   });
 });
+
+describe('obstáculos', () => {
+  const at = (x, y) => ({ x, y });
+  const withObstacles = (type, x, y, obstacles, color) => {
+    const piece = p(type, color);
+    return PIECES[type].getMoves(boardWith([[x, y, piece]]), at(x, y), piece, obstacles);
+  };
+
+  it.each([
+    ['rook', at(3, 5), at(3, 4), at(3, 6)],
+    ['bishop', at(5, 5), at(4, 4), at(6, 6)],
+    ['queen', at(5, 5), at(4, 4), at(6, 6)],
+  ])('%s se para justo antes del obstáculo', (type, obstacle, before, behind) => {
+    const moves = withObstacles(type, 3, 3, [obstacle]);
+    expect(moves).toContainEqual(before);
+    expect(moves).not.toContainEqual(obstacle);
+    expect(moves).not.toContainEqual(behind);
+  });
+
+  it('el rey no puede entrar en un obstáculo', () => {
+    const moves = withObstacles('king', 3, 3, [at(3, 4)]);
+    expect(moves).toHaveLength(7);
+    expect(moves).not.toContainEqual(at(3, 4));
+  });
+
+  it('el caballo salta por encima, pero no cae en un obstáculo', () => {
+    const around = [at(2, 3), at(4, 3), at(3, 2), at(3, 4)];
+    expect(withObstacles('knight', 3, 3, around)).toHaveLength(8);
+
+    const moves = withObstacles('knight', 3, 3, [at(4, 5)]);
+    expect(moves).toHaveLength(7);
+    expect(moves).not.toContainEqual(at(4, 5));
+  });
+
+  it('el peón no avanza a un obstáculo ni lo salta, y no lo captura', () => {
+    expect(withObstacles('pawn', 3, 1, [at(3, 2)])).toEqual([]);
+    expect(withObstacles('pawn', 3, 1, [at(3, 3)])).toEqual([at(3, 2)]);
+    expect(withObstacles('pawn', 3, 3, [at(2, 4), at(4, 4)])).toEqual([at(3, 4)]);
+    expect(withObstacles('pawn', 3, 6, [at(3, 5)], 'black')).toEqual([]);
+  });
+});

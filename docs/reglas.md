@@ -17,22 +17,25 @@ El tablero es la matriz `board[y][x]` descrita en [estado.md](estado.md): `x` es
 Cada pieza tiene un archivo en `engine/pieces/` con la misma función:
 
 ```js
-getMoves(board, from, piece) // → lista de casillas destino [{ x, y }, ...]
+getMoves(board, from, piece, obstacles) // → lista de casillas destino [{ x, y }, ...]
 ```
 
 `pieces/index.js` reúne las seis en un registro, `PIECES`, para poder llamar a `PIECES[piece.type].getMoves(...)` sin saber qué pieza es.
 
-Estas funciones solo miran **cómo se mueve la pieza**: no comprueban si el rey queda en jaque (eso es el paso 2) ni tienen en cuenta los obstáculos (Fase 3).
+Estas funciones solo miran **cómo se mueve la pieza**: no comprueban si el rey queda en jaque (eso es el paso 2).
+
+Un **obstáculo** (`state.obstacles`) es un muro para los dos colores: ninguna pieza puede pararse en él, capturarlo ni atravesarlo. La excepción es el caballo, que puede saltar por encima, pero no caer en él. Como cortan el paso, los obstáculos también tapan los jaques.
 
 Hay dos formas de moverse, y cada una tiene su función auxiliar en `pieces/slide.js`:
 
 **Piezas que se deslizan** (torre, alfil, dama) usan `slide`. En cada dirección avanzan casilla a casilla hasta que:
 
 - salen del tablero → paran;
+- encuentran un **obstáculo** → paran *antes* de él;
 - encuentran una pieza **propia** → paran *antes* de ella;
 - encuentran una pieza **enemiga** → la incluyen (es una captura) y paran.
 
-**Piezas de salto** (rey, caballo) usan `jump`. Prueban una lista fija de desplazamientos y se quedan con los que caen dentro del tablero y no tienen una pieza propia. Lo que haya en medio no importa: por eso el caballo salta por encima de las piezas.
+**Piezas de salto** (rey, caballo) usan `jump`. Prueban una lista fija de desplazamientos y se quedan con los que caen dentro del tablero y no tienen un obstáculo ni una pieza propia. Lo que haya en medio no importa: por eso el caballo salta por encima de las piezas y de los obstáculos.
 
 | Pieza | Tipo | Direcciones / saltos | En el centro de un tablero vacío |
 |---|---|---|---|
@@ -60,10 +63,10 @@ Que una pieza *pueda* ir a una casilla no significa que la jugada sea **legal**:
 function getLegalMoves(state, from) {
   const piece = getPiece(state.board, from);
   if (!piece) return [];
-  const candidates = PIECES[piece.type].getMoves(state.board, from, piece);
+  const candidates = PIECES[piece.type].getMoves(state.board, from, piece, state.obstacles);
   return candidates.filter((to) => {
     const after = movePiece(state.board, from, to); // simulamos la jugada
-    return !isInCheck(after, piece.color);          // ¿mi rey queda en jaque?
+    return !isInCheck(after, piece.color, state.obstacles); // ¿mi rey queda en jaque?
   });
 }
 ```
@@ -78,9 +81,9 @@ Con esta única comprobación salen gratis todas las reglas del rey:
 
 ## 3. Jaque, jaque mate y ahogado
 
-**Casilla atacada** (`isAttacked(board, casilla, color)`): una casilla está atacada si alguna pieza de ese color tiene esa casilla entre sus movimientos (`getMoves`). Con el peón funciona bien porque solo puede ir en diagonal cuando hay una pieza enemiga, y el rey lo es.
+**Casilla atacada** (`isAttacked(board, casilla, color, obstacles)`): una casilla está atacada si alguna pieza de ese color tiene esa casilla entre sus movimientos (`getMoves`). Con el peón funciona bien porque solo puede ir en diagonal cuando hay una pieza enemiga, y el rey lo es.
 
-**Jaque** (`isInCheck(board, color)`): se busca el rey de ese color con `findPiece` y se mira si su casilla está atacada por el color contrario. Si ese color **no tiene rey** (pasa en algunos niveles, por ejemplo `easy-1` no tiene rey negro), nunca está en jaque.
+**Jaque** (`isInCheck(board, color, obstacles)`): se busca el rey de ese color con `findPiece` y se mira si su casilla está atacada por el color contrario. Si ese color **no tiene rey** (pasa en algunos niveles, por ejemplo `easy-1` no tiene rey negro), nunca está en jaque.
 
 **Tiene jugadas** (`hasAnyLegalMove(state, color)`): recorre todas las piezas de ese color y para en cuanto una tiene al menos un movimiento legal.
 
@@ -140,7 +143,8 @@ Tras mover o deseleccionar, `selected` vuelve a `null` y `highlights` a `[]`.
 
 | Qué | Dónde se hará |
 |---|---|
-| Obstáculos que bloquean casillas | Fase 3, tareas 3.B1–3.B4 |
+| Garantizar que los obstáculos no hagan imposible el nivel | Fase 3, tarea 3.B2 |
+| Dibujar los obstáculos | Fase 3, tarea 3.B3 |
 | Ganar o perder el nivel (`checkStatus`) | Fase 2, tarea 2.A1 |
 | Jugadas de la IA | Fase 2, tareas 2.B1–2.B3 |
 | Enroque, captura al paso y elegir pieza al coronar | No están previstos |

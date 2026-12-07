@@ -40,6 +40,16 @@ export function isInside(board, { x, y }) {
 }
 
 /**
+ * Comprueba si una casilla está en la lista de casillas bloqueadas (state.obstacles).
+ * @param {Position[]} obstacles
+ * @param {Position} pos
+ * @returns {boolean}
+ */
+export function isBlocked(obstacles, { x, y }) {
+  return obstacles.some((o) => o.x === x && o.y === y);
+}
+
+/**
  * Consulta una casilla sin modificar el tablero.
  * @param {Board} board
  * @param {Position} pos

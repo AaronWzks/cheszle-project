@@ -317,3 +317,42 @@ describe('applyMove con reglas', () => {
     expect(next.board[0][3].type).toBe('queen');
   });
 });
+
+describe('obstáculos', () => {
+  it('un obstáculo tapa el jaque', () => {
+    const s = stateWith([
+      [0, 0, W('king')],
+      [7, 0, B('rook')],
+    ]);
+    expect(isInCheck(s.board, 'white', [])).toBe(true);
+    expect(isInCheck(s.board, 'white', [{ x: 3, y: 0 }])).toBe(false);
+  });
+
+  it('convierte un mate de pasillo en una posición normal, o un jaque en mate', () => {
+    const backRank = stateWith([
+      [0, 0, W('king')],
+      [7, 0, B('rook')],
+      [7, 1, B('rook')],
+    ]);
+    expect(isCheckmate(backRank, 'white')).toBe(true);
+    expect(isCheckmate({ ...backRank, obstacles: [{ x: 3, y: 0 }] }, 'white')).toBe(false);
+
+    const check = stateWith([
+      [0, 0, W('king')],
+      [7, 0, B('rook')],
+    ]);
+    const walls = [
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+    ];
+    expect(isCheckmate(check, 'white')).toBe(false);
+    expect(isCheckmate({ ...check, obstacles: walls }, 'white')).toBe(true);
+  });
+
+  it('applyMove rechaza las jugadas a un obstáculo o a través de él', () => {
+    const s = { ...stateWith([[0, 0, W('rook')]]), obstacles: [{ x: 0, y: 3 }] };
+    expect(applyMove(s, { from: { x: 0, y: 0 }, to: { x: 0, y: 3 } })).toBe(s);
+    expect(applyMove(s, { from: { x: 0, y: 0 }, to: { x: 0, y: 5 } })).toBe(s);
+    expect(applyMove(s, { from: { x: 0, y: 0 }, to: { x: 0, y: 2 } })).not.toBe(s);
+  });
+});

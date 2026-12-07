@@ -136,7 +136,7 @@ El test de rendimiento (`ai.test.js`) exige **menos de 1 segundo con profundidad
 - **Horizonte.** La IA no ve más allá de su profundidad. Con profundidad 1 (fácil) no ve ninguna respuesta del jugador, así que no puede impedir que el rey llegue a la meta en la jugada siguiente. Los tests lo comprueban a partir de profundidad 2.
 - **Ahogar también es ganar.** Según `checkStatus`, si el jugador no tiene jugadas en su turno, pierde. Por eso la IA puede elegir ahogar al rey en vez de darle mate: para ella valen lo mismo.
 - **Empates.** Si varias jugadas tienen la misma nota, juega la primera que encuentra, recorriendo el tablero fila a fila.
-- **Fuera de estas tareas:** el Web Worker (2.C2), las dificultades y la jugada aleatoria en «fácil» (2.C3), los obstáculos (3.B1) y la ordenación de jugadas (4.A1).
+- **Fuera de estas tareas:** el Web Worker (2.C2), las dificultades y la jugada aleatoria en «fácil» (2.C3) y la ordenación de jugadas (4.A1).
 
 ## 6. Qué comprueban los tests de la IA
 
