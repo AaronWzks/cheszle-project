@@ -93,7 +93,7 @@ const DIFICULTADES = Object.keys(DEPTH);
 /**
  * Convierte un nivel (formato de levels.json) en un estado de partida (GameState).
  * No usa createGame() porque el nivel cargado no está en levels.json y aquí empiezan las negras.
- * Los obstáculos se dejan vacíos: su generación aleatoria es la tarea 3.B1.
+ * Los obstáculos se dejan vacíos para que la medición se pueda repetir (son aleatorios).
  * @param {object} nivel Un nivel con la forma de levels.json.
  * @returns {import('../mockState.js').GameState}
  */

@@ -5,7 +5,8 @@
  * a su propio rey en jaque. Los niveles pueden no tener rey de algún color: en
  * ese caso ese color nunca está en jaque.
  *
- * Fuera de esta tarea: obstáculos (3.B1), enroque y captura al paso.
+ * Los obstáculos (state.obstacles) bloquean el paso, así que también tapan jaques.
+ * No hay enroque ni captura al paso.
  *
  * @typedef {import('./mockState.js').Color} Color
  * @typedef {import('./mockState.js').GameState} GameState
@@ -24,14 +25,15 @@ export const opponent = (color) => (color === 'white' ? 'black' : 'white');
  * @param {Board} board
  * @param {Position} target
  * @param {Color} byColor
+ * @param {Position[]} [obstacles=[]] Casillas bloqueadas.
  * @returns {boolean}
  */
-export function isAttacked(board, target, byColor) {
+export function isAttacked(board, target, byColor, obstacles = []) {
   for (let y = 0; y < board.length; y += 1) {
     for (let x = 0; x < board[y].length; x += 1) {
       const piece = board[y][x];
       if (!piece || piece.color !== byColor) continue;
-      const moves = PIECES[piece.type].getMoves(board, { x, y }, piece);
+      const moves = PIECES[piece.type].getMoves(board, { x, y }, piece, obstacles);
       if (moves.some((m) => m.x === target.x && m.y === target.y)) return true;
     }
   }
@@ -42,12 +44,13 @@ export function isAttacked(board, target, byColor) {
  * ¿Está en jaque el rey de `color`? false si ese color no tiene rey.
  * @param {Board} board
  * @param {Color} color
+ * @param {Position[]} [obstacles=[]] Casillas bloqueadas.
  * @returns {boolean}
  */
-export function isInCheck(board, color) {
+export function isInCheck(board, color, obstacles = []) {
   const king = findPiece(board, (p) => p.type === 'king' && p.color === color);
   if (!king) return false;
-  return isAttacked(board, king, opponent(color));
+  return isAttacked(board, king, opponent(color), obstacles);
 }
 
 /**
@@ -60,10 +63,10 @@ export function isInCheck(board, color) {
 export function getLegalMoves(state, from) {
   const piece = getPiece(state.board, from);
   if (!piece) return [];
-  const candidates = PIECES[piece.type].getMoves(state.board, from, piece);
+  const candidates = PIECES[piece.type].getMoves(state.board, from, piece, state.obstacles);
   return candidates.filter((to) => {
     const after = movePiece(state.board, from, to); // simulamos la jugada
-    return !isInCheck(after, piece.color); // ¿mi rey queda en jaque?
+    return !isInCheck(after, piece.color, state.obstacles); // ¿mi rey queda en jaque?
   });
 }
 
@@ -119,7 +122,7 @@ export function hasAnyLegalMove(state, color) {
  * @returns {boolean}
  */
 export function isCheckmate(state, color) {
-  return isInCheck(state.board, color) && !hasAnyLegalMove(state, color);
+  return isInCheck(state.board, color, state.obstacles) && !hasAnyLegalMove(state, color);
 }
 
 /**
@@ -129,5 +132,5 @@ export function isCheckmate(state, color) {
  * @returns {boolean}
  */
 export function isStalemate(state, color) {
-  return !isInCheck(state.board, color) && !hasAnyLegalMove(state, color);
+  return !isInCheck(state.board, color, state.obstacles) && !hasAnyLegalMove(state, color);
 }

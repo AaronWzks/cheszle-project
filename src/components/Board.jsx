@@ -1,4 +1,5 @@
 import { useGame } from '../state/GameContext';
+import { isBlocked } from '../engine/board';
 import Square from './Square';
 import styles from './Board.module.css';
 import { loadProgress } from '../services/storage';
@@ -58,6 +59,7 @@ export default function Board({ onSquareClick, disabled = false }) {
               isHighlighted={isHighlighted}
               isSelected={isSelected}
               isTarget={isTarget}
+              isObstacle={isBlocked(state.obstacles, { x, y })}
               isLastMove={isLastFrom || isLastTo}   //es true si la casilla es el origen o (||) el destino. La usaremos para pintarlas de amarillo suave.                
               moveFrom={isLastTo ? lastMove.from : null}  //solo tiene valor en la casilla de destino: le dice de qué casilla viene la pieza. En las demás casillas vale null.      
               onClick={() => onSquareClick({ x, y })}

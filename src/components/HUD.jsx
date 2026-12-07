@@ -46,7 +46,7 @@ export default function HUD(props) {
 
   const levelName = getLevelName(state.levelId);
   const objectiveText = getObjectiveText(state.objective);
-  const playerInCheck = isInCheck(state.board, 'white');
+  const playerInCheck = isInCheck(state.board, 'white', state.obstacles);
   const remainingMoves = Math.max(0, state.maxMoves - state.moveCount);
 
   let turnClass = 'turno';

@@ -41,7 +41,7 @@ describe('createGame', () => {
     expect(createGame('medium-test')).toEqual({
       levelId: 'medium-test',
       board,
-      obstacles: [],
+      obstacles: [expect.any(Object), expect.any(Object)], // al azar: ver obstacles.test.js
       turn: 'white',
       objective: { type: 'checkmate' },
       moveCount: 0,
@@ -51,8 +51,11 @@ describe('createGame', () => {
     });
   });
 
-  it('easy-1 coincide con el estado de ejemplo, sin obstáculos hasta la 3.B1', () => {
-    expect(createGame('easy-1')).toEqual({ ...createMockState(), obstacles: [] });
+  it('easy-1 coincide con el estado de ejemplo, salvo los obstáculos (al azar)', () => {
+    expect(createGame('easy-1')).toEqual({
+      ...createMockState(),
+      obstacles: expect.any(Array),
+    });
   });
 
   it.each(['no-existe', undefined])('lanza un error claro si el nivel es %s', (levelId) => {
@@ -68,7 +71,10 @@ describe('createGame', () => {
     game.objective.target.x = 0;
 
     expect(levels).toEqual(snapshot);
-    expect(createGame('easy-1')).toEqual({ ...createMockState(), obstacles: [] });
+    expect(createGame('easy-1')).toEqual({
+      ...createMockState(),
+      obstacles: expect.any(Array),
+    });
   });
 });
 
@@ -126,7 +132,7 @@ describe('contrato del motor', () => {
   });
 
   it('getAIMove devuelve una Promise con una jugada { from, to }', async () => {
-    const result = getAIMove(createGame('easy-1'), 'easy');
+    const result = getAIMove({ ...createMockState(), turn: 'black' }, 'easy');
     expect(result).toBeInstanceOf(Promise);
     const move = await result;
     expect(move).toMatchObject({
