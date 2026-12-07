@@ -42,6 +42,8 @@ function getDefeatReason(state) {
     if (!hasAnyLegalMove(state, 'white')) {
       return 'No tienes movimientos legales.';
     }
+  } else if (state.objective.type === 'checkmate' && !hasAnyLegalMove(state, 'black')) {
+    return 'Has dejado a las negras sin movimientos, pero sin jaque mate.';
   }
 
   if (state.moveCount > state.maxMoves) {
@@ -217,7 +219,6 @@ export default function Game() {
 
         if (move) {
           dispatch({ type: 'MOVE', move }); // MOVE ya pone aiThinking a false
-          dispatch({ type: 'MOVE', move });
           playMoveSound();
         } else {
           // La IA no tiene jugadas: quitamos el indicador para no bloquear el tablero.
@@ -259,10 +260,6 @@ export default function Game() {
 
     if (isTarget) {
       dispatch({ type: 'MOVE', move: { from: state.selected, to: pos } });
-      dispatch({
-        type: 'MOVE',
-        move: { from: state.selected, to: pos },
-      });
       playMoveSound();
     } else if (piece && piece.color === state.turn && !samePos(state.selected, pos)) {
       dispatch({ type: 'SELECT', square: pos });

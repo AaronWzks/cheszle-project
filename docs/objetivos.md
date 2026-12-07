@@ -58,10 +58,13 @@ Si el tipo no está registrado, lanza un `RangeError` para detectar un objetivo 
 
 1. Devuelve `won` si el objetivo está cumplido.
 2. En turno blanco, devuelve `lost` si el jugador está en mate o no tiene ninguna jugada legal.
-3. Devuelve `lost` si `moveCount > maxMoves`, independientemente del turno.
-4. En los demás casos devuelve `playing`.
+3. En turno negro y con objetivo `checkmate`, devuelve `lost` si las negras no tienen ninguna jugada legal (ahogado): ya no se les puede dar mate.
+4. Devuelve `lost` si `moveCount > maxMoves`, independientemente del turno.
+5. En los demás casos devuelve `playing`.
 
 El objetivo cumplido tiene prioridad sobre las comprobaciones de derrota. La falta de movimientos de las blancas se evalúa cuando les toca mover.
+
+Con objetivo `reachSquare`, que las negras se queden sin jugadas (por ejemplo, al capturar su última pieza) no termina la partida: pasan el turno y el jugador sigue moviendo hasta cumplir el objetivo o agotar el límite. Lo hace `applyMove`.
 
 Solo se cuentan las jugadas del jugador, que utiliza las blancas. Con la regla actual, alcanzar exactamente `maxMoves` no provoca por sí solo una derrota: el contador debe superarlo.
 

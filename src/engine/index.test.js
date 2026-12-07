@@ -217,6 +217,51 @@ describe('checkStatus con objetivos y reglas reales', function () {
     expect(checkStatus(state)).toBe('playing');
   });
 
+  it('pierde si ahoga a las negras en un nivel de jaque mate', function () {
+    const state = createMockState();
+    state.board = createBoard(8, 8);
+    state.objective = { type: 'checkmate' };
+    state.board[7][0] = { id: 'b-king', type: 'king', color: 'black' };
+    state.board[5][2] = { id: 'w-queen', type: 'queen', color: 'white' };
+    state.board[0][7] = { id: 'w-king', type: 'king', color: 'white' };
+
+    const next = applyMove(state, { from: { x: 2, y: 5 }, to: { x: 2, y: 6 } });
+
+    expect(next.turn).toBe('black');
+    expect(hasAnyLegalMove(next, 'black')).toBe(false);
+    expect(checkStatus(next)).toBe('lost');
+  });
+
+  it('las negras ahogadas pasan el turno en un nivel reachSquare', function () {
+    const state = createMockState();
+    state.board = createBoard(8, 8);
+    state.board[7][0] = { id: 'b-king', type: 'king', color: 'black' };
+    state.board[5][2] = { id: 'w-queen', type: 'queen', color: 'white' };
+    state.board[0][7] = { id: 'w-king', type: 'king', color: 'white' };
+
+    const next = applyMove(state, { from: { x: 2, y: 5 }, to: { x: 2, y: 6 } });
+
+    expect(hasAnyLegalMove(next, 'black')).toBe(false);
+    expect(next.turn).toBe('white');
+    expect(next.moveCount).toBe(1);
+    expect(checkStatus(next)).toBe('playing');
+  });
+
+  it('si el jugador captura la última pieza negra, sigue moviendo y puede ganar', function () {
+    let state = createMockState();
+    state.board = createBoard(8, 8);
+    state.board[5][4] = { id: 'w-king', type: 'king', color: 'white' };
+    state.board[6][4] = { id: 'b-rook-1', type: 'rook', color: 'black' };
+
+    state = applyMove(state, { from: { x: 4, y: 5 }, to: { x: 4, y: 6 } });
+    expect(state.turn).toBe('white');
+    expect(checkStatus(state)).toBe('playing');
+
+    state = applyMove(state, { from: { x: 4, y: 6 }, to: { x: 4, y: 7 } });
+    expect(state.moveCount).toBe(2);
+    expect(checkStatus(state)).toBe('won');
+  });
+
   it('espera a las negras antes de evaluar la falta de movimientos de las blancas', function () {
     const state = createMockState();
     state.board = createBoard(8, 8);
