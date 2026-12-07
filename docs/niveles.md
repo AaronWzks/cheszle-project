@@ -49,7 +49,7 @@ Los niveles del juego se definen como datos en [`src/engine/levels.json`](../src
 | `id` | `levelId` |
 | `size` y `pieces` | `board`: matriz `[y][x]` donde cada pieza guarda `id`, `type` y `color` |
 | `objective` | `objective` |
-| `obstacles.count` | `obstacles`: lista de casillas `{ x, y }` elegidas al azar ([`obstacles.js`](../src/engine/obstacles.js)), nunca sobre una pieza, en la casilla objetivo ni junto al rey blanco |
+| `obstacles.count` | `obstacles`: lista de casillas `{ x, y }` elegidas al azar, sin hacer imposible el nivel (ver [obstaculos.md](obstaculos.md)) |
 | `maxMoves` | `maxMoves` |
 
 El resto del estado empieza siempre igual: `turn: 'white'`, `moveCount: 0`, `history: []` y `status: 'playing'`.
