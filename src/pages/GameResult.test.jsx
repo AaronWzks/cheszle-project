@@ -13,6 +13,11 @@ import { loadProgress, saveProgress } from '../services/storage';
 
 const originalShowModal = HTMLDialogElement.prototype.showModal;
 const originalClose = HTMLDialogElement.prototype.close;
+// 3.C1: levels.json ya tiene varios niveles. Estas pruebas se escribieron cuando
+// easy-1 era el único (y por tanto el último), así que durante la prueba dejamos
+// solo el primero; al acabar se restaura la lista completa.
+const ALL_LEVELS = [...levels];
+levels.splice(1);
 const originalLevelCount = levels.length;
 
 beforeEach(function () {
@@ -22,6 +27,10 @@ beforeEach(function () {
 afterEach(function () {
   localStorage.clear();
   levels.splice(originalLevelCount);
+});
+
+afterAll(function () {
+  levels.splice(0, levels.length, ...ALL_LEVELS);
 });
 
 beforeAll(function () {
