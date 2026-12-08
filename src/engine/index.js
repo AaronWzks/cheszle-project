@@ -159,12 +159,13 @@ export function getAIMove(state, difficulty, signal) {
   // 2.C3: probabilidad de jugar al azar (0.3 en fácil, 0 en el resto).
   const randomChance = RANDOM_MOVE_CHANCE[difficulty] ?? RANDOM_MOVE_CHANCE.easy;
 
+  // Si ya nos cancelaron antes de empezar, no calculamos ninguna jugada.
+  if (signal?.aborted) return Promise.resolve(null);
+
   // En los tests (jsdom) no existe Worker: calculamos aquí mismo.
   if (typeof Worker === 'undefined') {
     return Promise.resolve(chooseMove(state, depth, randomChance));
   }
-  // Si ya nos cancelaron antes de empezar, ni siquiera creamos el Worker.
-  if (signal?.aborted) return Promise.resolve(null);
 
   return new Promise((resolve, reject) => {
     // new URL(..., import.meta.url) es la forma que entiende Vite para

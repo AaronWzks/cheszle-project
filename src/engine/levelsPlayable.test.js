@@ -25,7 +25,7 @@ import { createGame } from './index';
 //      isInside  -> dice si una casilla {x, y} está dentro del tablero.
 import { findPiece, getPiece, isInside } from './board';
 //    - getAllLegalMoves: todas las jugadas legales de un color (rules.js).
-import { getAllLegalMoves } from './rules';
+import { getAllLegalMoves, isInCheck } from './rules';
 
 // 2) describe.each(levels) repite TODO el bloque una vez por cada nivel.
 //    En el título, '$id' se sustituye por level.id, así en la consola
@@ -79,5 +79,13 @@ describe.each(levels)('nivel $id', (level) => {
       // en ese caso placed?.id vale undefined y el expect falla con un mensaje claro.
       expect(placed?.id).toBe(piece.id);
     }
+  });
+
+  // Test 4 · Test que resuelve un fallo del juego mediante el cual, algunos niveles  
+  // comenzaban con el rey en jaque.
+  it('ningún rey empieza en jaque', () => {
+    const state = createGame(level.id);
+    expect(isInCheck(state.board, 'white', [])).toBe(false);
+    expect(isInCheck(state.board, 'black', [])).toBe(false);
   });
 });

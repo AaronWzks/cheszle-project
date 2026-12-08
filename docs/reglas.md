@@ -76,6 +76,7 @@ Con esta única comprobación salen gratis todas las reglas del rey:
 - **Pieza clavada**: si una pieza tapa un ataque a su rey, al apartarla el rey quedaría en jaque, así que esos movimientos se descartan. Puede moverse, eso sí, a lo largo de la línea del ataque.
 - **El rey no puede meterse en jaque**: las casillas atacadas se descartan, y también capturar una pieza que está defendida.
 - **Estando en jaque**, solo quedan las jugadas que lo resuelven: apartar el rey, tapar el ataque o capturar la pieza que lo da.
+- **El rey nunca se captura**: si el rey contrario está atacado cuando te toca mover (pasa en los niveles `reachSquare` cuando las negras se quedan en mate y pasan el turno), su casilla no aparece entre las jugadas legales (tarea 4.A2).
 
 `getLegalMoves` **no comprueba el turno**: la IA la usa para calcular las jugadas de las negras. El turno lo controla `applyMove`.
 
