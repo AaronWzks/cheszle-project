@@ -4,6 +4,7 @@ import levels from './levels.json';
 import { createMockState } from './mockState';
 import { createBoard } from './board';
 import { hasAnyLegalMove } from './rules';
+import { MOCK_STATE } from './mockState.js';
 
 // Nivel distinto de easy-1 en todo: tamaño no cuadrado, piezas, objetivo y límite.
 const TEST_LEVEL = {
@@ -302,5 +303,25 @@ describe('checkStatus con objetivos y reglas reales', function () {
     checkStatus(state);
 
     expect(state).toEqual(snapshot);
+  });
+});
+ // 4.A2 - Bug: La IA ignora una cancelación previa sin Web Worker
+describe('Regresión: cancelación de la IA', () => {
+  it('devuelve null si la petición ya está cancelada', async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    const state = {
+      ...MOCK_STATE,
+      turn: 'black',
+    };
+
+    const move = await getAIMove(
+      state,
+      'medium',
+      controller.signal
+    );
+
+    expect(move).toBeNull();
   });
 });

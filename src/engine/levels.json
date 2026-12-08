@@ -71,7 +71,7 @@
     "objective": { "type": "checkmate" },
     "pieces": [
       { "id": "w-king", "type": "king", "color": "white", "x": 2, "y": 4 },
-      { "id": "w-queen-1", "type": "queen", "color": "white", "x": 6, "y": 2 },
+      { "id": "w-queen-1", "type": "queen", "color": "white", "x": 6, "y": 1 },
       { "id": "b-king", "type": "king", "color": "black", "x": 1, "y": 7 }
     ],
     "obstacles": { "count": 2 },

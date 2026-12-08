@@ -127,5 +127,6 @@ Ajustes hechos al probar con los obstáculos reales:
 - **medium-2:** de 6 a 8 jugadas, para dejar margen y no ahogar al rey negro.
 - **hard-1:** de 5 a 4 obstáculos y de 25 a 28 jugadas (el experto solo ganaba 1 de 4).
 - **hard-3:** de 10 a 12 jugadas (el experto ganaba muy justo).
+- **medium-2 (4.A2):** la dama empezaba en (6, 2) y atacaba al rey negro de (1, 7) por la diagonal, así que el jugador podía comérselo en la primera jugada. Se mueve a (6, 1). Sigue habiendo mate forzado en 3 jugadas.
 
 Ajustes de la primera versión, sin obstáculos: easy-3 subió de 16 a 18 jugadas; medium-1 perdió un peón negro y su rey se alejó; hard-1 y hard-3 se rediseñaron con menos piezas negras; medium-3 bajó de 10 a 8 jugadas y hard-2 subió de 12 a 14.

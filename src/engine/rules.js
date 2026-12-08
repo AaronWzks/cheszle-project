@@ -13,7 +13,7 @@
  * @typedef {import('./mockState.js').Position} Position
  * @typedef {import('./board.js').Board} Board
  */
-import { findPiece, getPiece, movePiece } from './board.js';
+import { findPiece, getPiece, movePiece, isInside, isBlocked } from './board.js';
 import { PIECES } from './pieces/index.js';
 
 /** @param {Color} color */
@@ -29,10 +29,22 @@ export const opponent = (color) => (color === 'white' ? 'black' : 'white');
  * @returns {boolean}
  */
 export function isAttacked(board, target, byColor, obstacles = []) {
+  if (!isInside(board, target) || isBlocked(obstacles, target)) {
+    return false;
+  }
   for (let y = 0; y < board.length; y += 1) {
     for (let x = 0; x < board[y].length; x += 1) {
       const piece = board[y][x];
       if (!piece || piece.color !== byColor) continue;
+      if (piece.type === 'pawn') {
+        const dy = piece.color === 'white' ? 1 : -1;
+
+        if (target.y === y + dy && Math.abs(target.x - x) === 1) {
+          return true;
+        }
+
+        continue;
+      }
       const moves = PIECES[piece.type].getMoves(board, { x, y }, piece, obstacles);
       if (moves.some((m) => m.x === target.x && m.y === target.y)) return true;
     }
@@ -65,6 +77,22 @@ export function getLegalMoves(state, from) {
   if (!piece) return [];
   const candidates = PIECES[piece.type].getMoves(state.board, from, piece, state.obstacles);
   return candidates.filter((to) => {
+    // 4.A2: el rey nunca se captura. Si el rey enemigo está atacado en nuestro
+    // turno (p. ej. las negras pasaron estando en mate en un nivel reachSquare),
+    // su casilla no es un destino válido.
+    if (getPiece(state.board, to)?.type === 'king') return false;
+    // 4.A2: el rey blanco puede alcanzar la casilla objetivo aunque
+    // esté atacada, ya que la partida termina inmediatamente con victoria.
+    if (
+      state.objective.type === 'reachSquare' &&
+      state.turn === 'white' &&
+      piece.color === 'white' &&
+      piece.type === 'king' &&
+      to.x === state.objective.target.x &&
+      to.y === state.objective.target.y
+    ) {
+      return true;
+    }
     const after = movePiece(state.board, from, to); // simulamos la jugada
     return !isInCheck(after, piece.color, state.obstacles); // ¿mi rey queda en jaque?
   });

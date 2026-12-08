@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { createBoard, setPiece } from '../board.js';
 import { MOCK_STATE } from '../mockState.js';
-import { applyMove } from '../index.js';
+import { applyMove, checkStatus } from '../index.js';
 import { getAllLegalMoves, isCheckmate, isLegalMove } from '../rules.js';
 import { outcome } from './evaluate.js';
 import { findBestMove } from './minimax.js';
@@ -119,20 +119,39 @@ describe('IA · evitar el mate', () => {
 
   // Con profundidad 1 la IA no ve la respuesta del jugador, así que no puede
   // prever que el rey llegue a la meta: es lo esperado en la dificultad «fácil».
-  it.each([2, 3])('impide que el rey llegue al objetivo (profundidad %i)', (depth) => {
-    // El rey blanco está a una casilla de su meta (4,7).
-    const state = stateWith(
-      [
-        [4, 6, W('king')],
-        [0, 0, B('rook')],
-        [7, 3, B('king')],
-      ],
-      { objective: { type: 'reachSquare', target: at(4, 7) } },
-    );
-    const afterAI = applyMove(state, findBestMove(state, depth));
-    const kingFrom = at(4, 6);
-    expect(isLegalMove(afterAI, { from: kingFrom, to: at(4, 7) })).toBe(false);
-  });
+  it.each([2, 3])(
+    'no impide la victoria si el rey ya puede alcanzar el objetivo (profundidad %i)',
+    (depth) => {
+      // El rey blanco está a una casilla de su meta (4,7).
+      const state = stateWith(
+        [
+          [4, 6, W('king')],
+          [0, 0, B('rook')],
+          [7, 3, B('king')],
+        ],
+        { objective: { type: 'reachSquare', target: at(4, 7) } },
+      );
+      const afterAI = applyMove(state, findBestMove(state, depth));
+      const kingFrom = at(4, 6);
+
+      const move = {
+        from: kingFrom,
+        to: at(4, 7),
+      };
+
+      // Alcanzar el objetivo está permitido aunque esté atacado.
+      expect(isLegalMove(afterAI, move)).toBe(true);
+
+      // El rey alcanza la casilla objetivo.
+      const afterPlayer = applyMove(afterAI, move);
+
+      expect(afterPlayer.board[7][4]?.type).toBe('king');
+      expect(afterPlayer.board[7][4]?.color).toBe('white');
+
+      // Comprobamos que el motor reconoce la victoria.
+      expect(checkStatus(afterPlayer)).toBe('won');
+    },
+  );
 });
 
 describe('IA · siempre juega una jugada legal', () => {
