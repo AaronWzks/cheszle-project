@@ -67,7 +67,7 @@ describe('Board: mostrar movimientos posibles', function () {
 
     expect(
       screen.getByRole('button', {
-        name: /Casilla objetivo/,
+        name: /casilla objetivo/,
       }),
     ).toBeTruthy();
 

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import styles from './Modal.module.css';
 
 /**
@@ -15,7 +15,9 @@ export default function Modal(props) {
   const titleId = useId();
   const textId = useId();
 
-  useEffect(function () {
+  // 4.B2: useLayoutEffect y no useEffect: al cerrar, close() se ejecuta antes de quitar
+  // la ventana de la página y el navegador devuelve el foco a donde estaba.
+  useLayoutEffect(function () {
     const dialog = dialogRef.current;
     dialog.showModal();
 

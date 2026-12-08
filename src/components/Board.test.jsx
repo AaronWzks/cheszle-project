@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import Board from './Board';
 import { GameProvider } from '../state/GameContext';
 import { createMockState } from '../engine/mockState';
@@ -91,8 +91,10 @@ describe('Board · obstáculos (3.B3)', function () {
     const muro = casillas[4 * 8 + 3];
 
     expect(casillas.filter((casilla) => /obstacle/.test(casilla.className))).toEqual([muro]);
-    expect(casillas.filter((casilla) => casilla.disabled)).toEqual([muro]);
-    expect(muro.textContent).toContain('Obstáculo');
+    expect(
+      casillas.filter((casilla) => casilla.getAttribute('aria-disabled') === 'true'),
+    ).toEqual([muro]);
+    expect(muro.getAttribute('aria-label')).toBe('d4, obstáculo');
 
     fireEvent.click(muro);
     expect(onSquareClick).not.toHaveBeenCalled();
@@ -129,12 +131,88 @@ describe('Board · jaque (4.B1)', function () {
     expect(casillas.filter((casilla) => /check/.test(casilla.className))).toEqual([
       casillas[index],
     ]);
-    expect(casillas[index].textContent).toContain('Rey en jaque');
+    expect(casillas[index].getAttribute('aria-label')).toContain('en jaque');
   });
 
   it('no marca al rey si un obstáculo tapa el ataque', function () {
     const casillas = renderCheck('white', [{ x: 4, y: 2 }]);
 
     expect(casillas.some((casilla) => /check/.test(casilla.className))).toBe(false);
+  });
+});
+
+describe('Board · accesibilidad (4.B2)', function () {
+  // Estado de ejemplo: rey blanco en (4, 0), torre negra en (0, 5) y obstáculo en (3, 4).
+  function squareAt(x, y) {
+    return screen.getAllByRole('button')[y * 8 + x];
+  }
+
+  function press(key, options) {
+    fireEvent.keyDown(document.activeElement, { key, ...options });
+  }
+
+  it('describe cada casilla con su nombre y su contenido', function () {
+    renderBoard(function () {});
+
+    expect(squareAt(4, 0).getAttribute('aria-label')).toBe('e8, rey blanco');
+    expect(squareAt(0, 5).getAttribute('aria-label')).toBe('a3, torre negra');
+    expect(squareAt(1, 1).getAttribute('aria-label')).toBe('b7, vacía');
+  });
+
+  it('solo una casilla se alcanza con Tab, y al empezar es la del rey blanco', function () {
+    renderBoard(function () {});
+
+    const tabbable = screen.getAllByRole('button').filter((button) => button.tabIndex === 0);
+    expect(tabbable).toEqual([squareAt(4, 0)]);
+  });
+
+  it('las flechas mueven el foco y la casilla alcanzable con Tab', function () {
+    renderBoard(function () {});
+    act(() => squareAt(4, 0).focus());
+
+    press('ArrowDown');
+    expect(document.activeElement).toBe(squareAt(4, 1));
+    press('ArrowLeft');
+    expect(document.activeElement).toBe(squareAt(3, 1));
+    press('ArrowUp');
+    expect(document.activeElement).toBe(squareAt(3, 0));
+    press('ArrowRight');
+    expect(document.activeElement).toBe(squareAt(4, 0));
+
+    press('ArrowRight');
+    expect(squareAt(5, 0).tabIndex).toBe(0);
+    expect(squareAt(4, 0).tabIndex).toBe(-1);
+  });
+
+  it('el foco no sale del tablero ni cambia de fila en los bordes', function () {
+    renderBoard(function () {});
+
+    act(() => squareAt(7, 0).focus());
+    press('ArrowRight');
+    press('ArrowUp');
+    expect(document.activeElement).toBe(squareAt(7, 0));
+
+    act(() => squareAt(0, 7).focus());
+    press('ArrowLeft');
+    press('ArrowDown');
+    expect(document.activeElement).toBe(squareAt(0, 7));
+  });
+
+  it('no toca los atajos del navegador, como Alt + flecha', function () {
+    renderBoard(function () {});
+    act(() => squareAt(4, 0).focus());
+
+    press('ArrowLeft', { altKey: true });
+    expect(document.activeElement).toBe(squareAt(4, 0));
+  });
+
+  it('las flechas pueden pasar por un obstáculo', function () {
+    renderBoard(function () {});
+    act(() => squareAt(3, 3).focus());
+
+    press('ArrowDown');
+    expect(document.activeElement).toBe(squareAt(3, 4));
+    press('ArrowDown');
+    expect(document.activeElement).toBe(squareAt(3, 5));
   });
 });

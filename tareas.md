@@ -97,7 +97,7 @@
 
 ### Adri
 
-- [ ] 4.B1 · Pulir la experiencia de usuario
+- [x] 4.B1 · Pulir la experiencia de usuario
 - [ ] 4.B2 · Accesibilidad
 - [ ] 4.B3 · Análisis heurístico de Nielsen (versión web)
 

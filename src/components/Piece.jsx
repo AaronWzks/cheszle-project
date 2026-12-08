@@ -1,4 +1,5 @@
 import styles from './Piece.module.css';
+import { getPieceName } from './labels';
 
 // Vite carga todos los SVG de la carpeta
 const iconos = import.meta.glob('../assets/pieces/*.svg', {
@@ -6,12 +7,6 @@ const iconos = import.meta.glob('../assets/pieces/*.svg', {
   query: '?url',
   import: 'default',
 });
-
-// Solo para el texto alternativo (lo que lee un lector de pantalla)
-const NOMBRE_VISIBLE = {
-  king: 'Rey', queen: 'Reina', rook: 'Torre',
-  bishop: 'Alfil', knight: 'Caballo', pawn: 'Peón',
-};
 
 /**
  * @param {object} props
@@ -25,7 +20,9 @@ export default function Piece({ type, color, offset = null }) {
   const src = iconos[`../assets/pieces/${color}-${type}.svg`];
   if (!src) return null; // si falta un icono, no rompe la pantalla
 
-  const nombre = `${NOMBRE_VISIBLE[type]} ${color === 'white' ? 'blanco' : 'negro'}`;
+  // Texto alternativo con la primera letra en mayúscula: «Torre negra»
+  const pieceName = getPieceName(type, color);
+  const nombre = pieceName[0].toUpperCase() + pieceName.slice(1);
 
   //Elegimos la clase y las variables CSS
   //clase vale styles.moving si la pieza viene de otra casilla y styles.piece si no.
