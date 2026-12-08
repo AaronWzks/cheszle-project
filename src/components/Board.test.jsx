@@ -98,3 +98,43 @@ describe('Board · obstáculos (3.B3)', function () {
     expect(onSquareClick).not.toHaveBeenCalled();
   });
 });
+
+describe('Board · jaque (4.B1)', function () {
+  // Tablero con los dos reyes y una torre que ataca por la columna 4.
+  function renderCheck(rookColor, obstacles) {
+    const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    board[0][4] = { type: 'king', color: 'black' };
+    board[7][0] = { type: 'king', color: 'white' };
+    if (rookColor === 'white') {
+      board[5][4] = { type: 'rook', color: 'white' };
+    } else {
+      board[3][0] = { type: 'rook', color: 'black' };
+    }
+
+    render(
+      <GameProvider initial={{ ...createMockState(), board, obstacles }}>
+        <Board onSquareClick={() => {}} />
+      </GameProvider>,
+    );
+
+    return screen.getAllByRole('button');
+  }
+
+  it.each([
+    ['negro', 'white', 0 * 8 + 4],
+    ['blanco', 'black', 7 * 8 + 0],
+  ])('marca solo la casilla del rey %s cuando está en jaque', function (_, rookColor, index) {
+    const casillas = renderCheck(rookColor, []);
+
+    expect(casillas.filter((casilla) => /check/.test(casilla.className))).toEqual([
+      casillas[index],
+    ]);
+    expect(casillas[index].textContent).toContain('Rey en jaque');
+  });
+
+  it('no marca al rey si un obstáculo tapa el ataque', function () {
+    const casillas = renderCheck('white', [{ x: 4, y: 2 }]);
+
+    expect(casillas.some((casilla) => /check/.test(casilla.className))).toBe(false);
+  });
+});

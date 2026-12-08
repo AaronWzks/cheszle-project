@@ -27,6 +27,26 @@
   pointer-events: none;
 }
 
+/* 4.B1: al pasar el ratón la casilla se aclara. Es una capa aparte (::before) para no
+   tapar la pieza ni perder los demás colores (última jugada, jaque, selección).
+   hover: hover = solo con ratón; en móvil se quedaría marcada después de tocar. */
+@media (hover: hover) {
+  .square::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(255 255 255 / 0.35);
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+    pointer-events: none;
+  }
+
+  /* La seleccionada no se aclara: la capa taparía su borde. */
+  .square:hover:not(:disabled, .selected)::before {
+    opacity: 1;
+  }
+}
+
 .highlighted::after {
   content: '';
   position: absolute;
@@ -89,6 +109,12 @@
 
 .target {
   background-color: var(--verde-suave);
+}
+
+/* 4.B1: rey en jaque. Va después de .lastMove y .target para que el rojo gane. */
+.check {
+  background-color: var(--rojo);
+  background-image: none;
 }
 
 .targetMarker {

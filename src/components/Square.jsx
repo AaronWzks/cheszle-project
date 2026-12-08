@@ -11,6 +11,7 @@ import styles from './Square.module.css';
  * @param {boolean} [props.isSelected=false] Es la casilla seleccionada.
  * @param {boolean} [props.isTarget=false] Es la casilla objetivo del nivel.
  * @param {boolean} [props.isObstacle=false] Está bloqueada: se dibuja un muro y no se puede pulsar.
+ * @param {boolean} [props.isCheck=false] Contiene un rey en jaque: se pinta de rojo.
  * @param {boolean} [props.isLastMove=false] Es el origen o el destino de la última jugada.
  * @param {import('../engine/mockState.js').Position | null} [props.moveFrom=null]
  *   Si la pieza acaba de llegar aquí, casilla desde la que viene (para animarla).
@@ -42,6 +43,7 @@ export default function Square(props) {
   const isLastMove = props.isLastMove === true;
   const moveFrom = props.moveFrom ?? null;
   const isObstacle = props.isObstacle === true;
+  const isCheck = props.isCheck === true;
 
   const onClick = props.onClick;
 
@@ -67,6 +69,10 @@ export default function Square(props) {
     classes.push(styles.lastMove);
   }
 
+  if (isCheck) {
+    classes.push(styles.check);
+  }
+
   if (isObstacle) {
     classes.push(styles.obstacle);
   }
@@ -86,6 +92,7 @@ export default function Square(props) {
       <span className={styles.coordinates}>
         Casilla ({x}, {y}){isTarget && ' — Casilla objetivo'}
         {isObstacle && ' — Obstáculo'}
+        {isCheck && ' — Rey en jaque'}
       </span>
 
       {/* DE AARÓN: estrella en la casilla objetivo */}
