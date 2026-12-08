@@ -4,7 +4,8 @@ import { getPiece } from '../engine/board';
 import { useGame } from '../state/GameContext';
 import HUD from '../components/HUD';
 import AIThinking from '../components/AIThinking';
-import { getAIMove, isCheckmate, hasAnyLegalMove } from '../engine';
+import { getInvalidMoveText } from '../components/labels';
+import { getAIMove, isCheckmate, hasAnyLegalMove, leavesKingInCheck } from '../engine';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Modal from '../components/Modal';
 import levels from '../engine/levels.json';
@@ -251,7 +252,9 @@ export default function Game() {
   /**
    * (a) casilla resaltada → mueve la pieza seleccionada;
    * (b) pieza del color al que le toca → la selecciona (o la deselecciona si ya lo estaba);
-   * (c) cualquier otra casilla → quita la selección.
+   * (c) otra casilla con una pieza seleccionada → quita la selección y explica por qué
+   *     no se puede mover ahí (4.B3, P9);
+   * (d) la pieza seleccionada, o cualquier casilla sin selección → quita la selección.
    * 2.C3: si la IA está pensando, no hace nada.
    * @param {import('../engine/mockState.js').Position} pos
    */
@@ -268,6 +271,11 @@ export default function Game() {
       playMoveSound();
     } else if (piece && piece.color === state.turn && !samePos(state.selected, pos)) {
       dispatch({ type: 'SELECT', square: pos });
+    } else if (state.selected !== null && !samePos(state.selected, pos)) {
+      const move = { from: state.selected, to: pos };
+      const selectedPiece = getPiece(state.board, state.selected);
+      const message = getInvalidMoveText(selectedPiece.type, leavesKingInCheck(state, move));
+      dispatch({ type: 'INVALID_MOVE', message });
     } else {
       dispatch({ type: 'DESELECT' });
     }
@@ -294,8 +302,9 @@ export default function Game() {
 
   return (
     <HUD>
-      {/* 2.C3: indicador visible solo mientras la IA piensa */}
-      <AIThinking visible={state.aiThinking} />
+      {/* 2.C3: indicador visible solo mientras la IA piensa.
+          4.B3 (P9): en el turno del jugador, el mismo hueco explica la jugada no válida. */}
+      <AIThinking visible={state.aiThinking} error={state.moveError} />
       <Board onSquareClick={handleSquareClick} disabled={state.aiThinking} />
       {(state.status === 'won' || state.status === 'lost') && <GameResult />}
     </HUD>

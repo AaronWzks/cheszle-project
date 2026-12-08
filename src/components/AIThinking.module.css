@@ -15,6 +15,16 @@
   visibility: hidden;
 }
 
+/* 4.B3 (P9): jugada no válida. Cabe en la altura reservada: el tablero no salta. */
+.error {
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radio-cuadro);
+  background: var(--rojo-suave);
+  color: var(--rojo-oscuro);
+  font-size: 15px;
+  line-height: 1.5rem;
+}
+
 /* Spinner: un círculo con el borde de arriba de otro color que gira. */
 .spinner {
   width: 1.1rem;

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { isInCheck } from '../engine';
 import levels from '../engine/levels.json';
 import { useGame } from '../state/GameContext';
+import HelpModal from './HelpModal';
 import Modal from './Modal';
 import styles from './HUD.module.css';
 
@@ -86,6 +87,14 @@ export default function HUD(props) {
     setPending(null);
   }
 
+  // 4.B3 (P6): estado de la partida al abrir la ayuda, o null si está cerrada.
+  // Si la partida termina mientras se lee, la ayuda se cierra y deja ver el resultado.
+  const [helpStatus, setHelpStatus] = useState(null);
+
+  if (helpStatus !== null && helpStatus !== state.status) {
+    setHelpStatus(null);
+  }
+
   function runAction(action) {
     setPending(null);
 
@@ -110,7 +119,7 @@ export default function HUD(props) {
 
   return (
     <div className="app">
-      <header className="cabecera">
+      <header className={`cabecera ${styles.header}`}>
         <button
           type="button"
           className="btn-cuadro"
@@ -123,15 +132,27 @@ export default function HUD(props) {
 
         <h1 className="cabecera__titulo">{levelName}</h1>
 
-        <button
-          type="button"
-          className="btn-cuadro"
-          aria-label="Reiniciar"
-          title="Reiniciar"
-          onClick={() => requestAction('restart')}
-        >
-          ↻
-        </button>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className="btn-cuadro"
+            aria-label="Cómo jugar"
+            title="Cómo jugar"
+            onClick={() => setHelpStatus(state.status)}
+          >
+            ?
+          </button>
+
+          <button
+            type="button"
+            className="btn-cuadro"
+            aria-label="Reiniciar"
+            title="Reiniciar"
+            onClick={() => requestAction('restart')}
+          >
+            ↻
+          </button>
+        </div>
       </header>
 
       <main className={`pantalla ${styles.content}`}>
@@ -175,6 +196,8 @@ export default function HUD(props) {
             poder colocarlo al lado del HUD en escritorio y debajo en móvil. */}
         <div className={styles.boardArea}>{props.children}</div>
       </main>
+
+      {helpStatus !== null && <HelpModal onClose={() => setHelpStatus(null)} />}
 
       {pending !== null && (
         <Modal

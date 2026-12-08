@@ -13,10 +13,12 @@ import styles from './AIThinking.module.css';
  *
  * @param {object} props
  * @param {boolean} props.visible true mientras la IA está pensando (state.aiThinking).
+ * @param {string | null} [props.error=null] 4.B3 (P9): por qué no vale la jugada intentada.
+ *   Aprovecha este hueco porque nunca coincide con la IA pensando.
  */
-export default function AIThinking({ visible }) {
+export default function AIThinking({ visible, error = null }) {
   const classes = [styles.indicator];
-  if (!visible) {
+  if (!visible && error === null) {
     classes.push(styles.hidden);
   }
 
@@ -28,6 +30,13 @@ export default function AIThinking({ visible }) {
           <span className={styles.spinner} aria-hidden="true" />
           <span>La IA está pensando...</span>
         </>
+      )}
+
+      {!visible && error !== null && (
+        <span className={styles.error}>
+          <span aria-hidden="true">✕ </span>
+          {error}
+        </span>
       )}
     </div>
   );
