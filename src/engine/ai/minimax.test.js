@@ -4,7 +4,7 @@ import { MOCK_STATE } from '../mockState.js';
 import { applyMove } from '../index.js';
 import { getAllLegalMoves, getLegalMoves, isLegalMove } from '../rules.js';
 import { evaluate, outcome, WIN_SCORE } from './evaluate.js';
-import { minimax, findBestMove } from './minimax.js';
+import { minimax, findBestMove, orderMoves, captureValue } from './minimax.js';
 
 // Recordatorio de coordenadas: board[y][x]; las blancas avanzan hacia y creciente.
 
@@ -128,5 +128,48 @@ describe('minimax', () => {
     ],
   ])('la poda alfa-beta da el mismo resultado que minimax sin poda en %s', (_, state) => {
     expect(minimax(state, 3)).toBe(plainMinimax(state, 3));
+  });
+});
+
+// ─── Tarea 4.A1 · Ordenación de movimientos ───
+describe('orderMoves', () => {
+  // La torre blanca de (4,4) la pueden comer el peón, el caballo y la dama negros.
+  // El peón blanco de (6,4) lo pueden comer el peón y el caballo negros.
+  const capturas = stateWith([
+    [0, 0, W('king')],
+    [4, 4, W('rook')],
+    [6, 4, W('pawn')],
+    [7, 7, B('king')],
+    [4, 6, B('queen')],
+    [5, 6, B('knight')],
+    [5, 5, B('pawn')],
+  ]);
+
+  it('pone las capturas antes que las jugadas que no capturan', () => {
+    const ordered = orderMoves(capturas, getAllLegalMoves(capturas, 'black'));
+    const esCaptura = ordered.map((m) => captureValue(capturas, m) > 0);
+    // Después de la primera jugada que no captura ya no puede aparecer ninguna captura.
+    const primeraNoCaptura = esCaptura.indexOf(false);
+    expect(esCaptura.slice(primeraNoCaptura).every((c) => c === false)).toBe(true);
+  });
+
+  it('primero la pieza más valiosa capturada con la pieza menos valiosa', () => {
+    const ordered = orderMoves(capturas, getAllLegalMoves(capturas, 'black'));
+    // Peón come torre es la mejor captura: gana 500 arriesgando solo 100.
+    expect(ordered[0]).toEqual({ from: { x: 5, y: 5 }, to: { x: 4, y: 4 } });
+    // Luego caballo come torre y dama come torre (todas antes que comer el peón).
+    expect(ordered[1]).toEqual({ from: { x: 5, y: 6 }, to: { x: 4, y: 4 } });
+    expect(ordered[2]).toEqual({ from: { x: 4, y: 6 }, to: { x: 4, y: 4 } });
+  });
+
+  it('no añade ni quita jugadas, solo cambia el orden', () => {
+    const original = getAllLegalMoves(capturas, 'black');
+    const ordered = orderMoves(capturas, [...original]);
+    expect(ordered).toHaveLength(original.length);
+    expect(ordered).toEqual(expect.arrayContaining(original));
+  });
+
+  it('una jugada que no captura vale 0', () => {
+    expect(captureValue(capturas, { from: { x: 7, y: 7 }, to: { x: 7, y: 6 } })).toBe(0);
   });
 });
