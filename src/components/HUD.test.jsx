@@ -22,7 +22,7 @@ describe('HUD: texto del objetivo', function () {
   it('explica el objetivo de llegar a la casilla marcada', function () {
     renderHUD({ type: 'reachSquare', target: { x: 4, y: 7 } });
 
-    expect(screen.getByText('Lleva al rey a la casilla marcada')).toBeTruthy();
+    expect(screen.getByText('Lleva al rey a la casilla marcada.')).toBeTruthy();
   });
 
   it('explica el objetivo de dar jaque mate a las negras', function () {

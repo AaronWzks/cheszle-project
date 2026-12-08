@@ -76,7 +76,7 @@ El [HUD](../src/components/HUD.jsx) convierte el objetivo en una instrucción me
 
 | Tipo | Texto mostrado |
 | --- | --- |
-| `reachSquare` | Lleva al rey a la casilla marcada |
+| `reachSquare` | Lleva al rey a la casilla marcada. |
 | `checkmate` | Da jaque mate a las negras. |
 
 Para `reachSquare`, el tablero identifica la casilla de destino con fondo verde y una estrella centrada. La pieza puede dibujarse encima de la estrella.

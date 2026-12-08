@@ -64,10 +64,6 @@ function GameResult() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(true);
 
-  if (!isOpen) {
-    return null;
-  }
-
   const nextLevelId = getNextLevelId(state.levelId);
   let title;
   let text;
@@ -99,34 +95,43 @@ function GameResult() {
   }
 
   return (
-    <Modal title={title} text={text} onClose={handleClose}>
-      <div className="resultado__acciones">
-        {state.status === 'won' && (
-          <button
-            type="button"
-            className="btn btn--principal"
-            disabled={nextLevelId === null}
-            onClick={handleNextLevel}
-          >
-            Siguiente nivel
-          </button>
-        )}
+    <>
+      {/* 4.B3: si se cierra la ventana con Escape, este botón la vuelve a abrir */}
+      <button type="button" className="btn btn--secundario" onClick={() => setIsOpen(true)}>
+        Ver resultado
+      </button>
 
-        {state.status === 'lost' && (
-          <button type="button" className="btn btn--principal" onClick={handleRetry}>
-            Reintentar
-          </button>
-        )}
+      {isOpen && (
+        <Modal title={title} text={text} onClose={handleClose}>
+          <div className="resultado__acciones">
+            {state.status === 'won' && (
+              <button
+                type="button"
+                className="btn btn--principal"
+                disabled={nextLevelId === null}
+                onClick={handleNextLevel}
+              >
+                Siguiente nivel
+              </button>
+            )}
 
-        <button
-          type="button"
-          className="btn btn--secundario btn--secundario-claro"
-          onClick={handleMenu}
-        >
-          Menú
-        </button>
-      </div>
-    </Modal>
+            {state.status === 'lost' && (
+              <button type="button" className="btn btn--principal" onClick={handleRetry}>
+                Reintentar
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="btn btn--secundario btn--secundario-claro"
+              onClick={handleMenu}
+            >
+              Menú
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }
 
@@ -288,14 +293,11 @@ export default function Game() {
   }
 
   return (
-    <>
-      <HUD>
-        {/* 2.C3: indicador visible solo mientras la IA piensa */}
-        <AIThinking visible={state.aiThinking} />
-        <Board onSquareClick={handleSquareClick} disabled={state.aiThinking} />
-      </HUD>
-
+    <HUD>
+      {/* 2.C3: indicador visible solo mientras la IA piensa */}
+      <AIThinking visible={state.aiThinking} />
+      <Board onSquareClick={handleSquareClick} disabled={state.aiThinking} />
       {(state.status === 'won' || state.status === 'lost') && <GameResult />}
-    </>
+    </HUD>
   );
 }
