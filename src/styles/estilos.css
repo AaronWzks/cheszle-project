@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AJEDREZ WEB · Grupo 6 · estilos.css
+   CHESZLE PROJECT · Grupo 6 · estilos.css
    Todos los valores salen de los mockups del Entregable 4 (1280x720 y 360x740).
    Se importa UNA vez en src/main.jsx:   import './styles/estilos.css'
    ========================================================================== */
@@ -47,7 +47,7 @@
 
   /* Tipografía */
   --fuente: Arial, "Liberation Sans", Helvetica, sans-serif;
-  --t-titulo-grande: 46px;     /* "AJEDREZ" */
+  --t-titulo-grande: 46px;     /* Títulos principales */
   --t-titulo:        44px;     /* "¡Nivel superado!" */
   --t-h1:            26px;     /* "Pausa" */
   --t-h2:            22px;     /* título de cabecera */

@@ -46,9 +46,10 @@ function renderMenu() {
 }
 
 describe('Menu (3.C2)', function () {
-  it('muestra el título y los tres botones', function () {
+  it('muestra el logotipo de Cheszle y los tres botones', function () {
     renderMenu();
-    expect(screen.getByRole('heading', { name: 'AJEDREZ' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Cheszle' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Cheszle' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Jugar' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Ajustes' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cómo jugar' })).toBeTruthy();

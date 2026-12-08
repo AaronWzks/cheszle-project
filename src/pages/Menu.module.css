@@ -119,3 +119,31 @@
   font-weight: 400;
   color: var(--texto-medio);
 }
+
+/* Identidad visual de Cheszle */
+.marca {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.logotipo {
+  display: block;
+  width: clamp(240px, 75vw, 480px);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Adaptación a dispositivos con poca altura de pantalla */
+@media (max-height: 700px) {
+  .logotipo {
+    max-height: 200px;
+    width: auto;
+    max-width: 100%;
+  }
+}

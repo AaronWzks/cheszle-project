@@ -358,7 +358,7 @@ describe('Game: resultado de la partida', function () {
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Menú' }));
 
-    expect(screen.getByRole('heading', { name: 'AJEDREZ' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Cheszle' })).toBeTruthy();
 
     expect(screen.queryByRole('dialog')).toBe(null);
   });
