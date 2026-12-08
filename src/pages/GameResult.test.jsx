@@ -434,6 +434,23 @@ describe('Game: resultado de la partida', function () {
     expect(isSelected(4, 0)).toBe(true);
   });
 
+  it('al cerrar el resultado avisa de que ha terminado y permite volver a verlo (4.B3)', function () {
+    const initial = createMockState();
+    initial.objective.target = { x: 4, y: 0 };
+    initial.status = 'won';
+
+    renderGame(initial);
+
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+
+    expect(screen.getByText('Partida terminada')).toBeTruthy();
+    expect(screen.queryByText('Tu turno')).toBe(null);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver resultado' }));
+
+    expect(screen.getByRole('dialog', { name: '¡Nivel superado!' })).toBeTruthy();
+  });
+
   it('Salir del HUD sigue disponible después de cerrar el resultado', function () {
     const initial = createMockState();
     initial.objective.target = { x: 4, y: 0 };

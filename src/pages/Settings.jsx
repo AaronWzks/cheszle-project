@@ -61,7 +61,7 @@ export default function Settings() {
           ‹
         </Link>
 
-        <h1 className="cabecera__titulo">Configuración</h1>
+        <h1 className="cabecera__titulo">Ajustes</h1>
       </header>
 
       <main className="pantalla">

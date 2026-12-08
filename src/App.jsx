@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import Menu from './pages/Menu';
 import LevelSelect from './pages/LevelSelect';
 import Game from './pages/Game';
@@ -28,6 +28,8 @@ export default function App() {
         {/* 2.C4: partida de un nivel concreto. ":id" es una parte variable de la URL */}
         <Route path="/play/:id" element={<Game />} />
         <Route path="/settings" element={<Settings />} />
+        {/* 4.B3: cualquier otra URL lleva al menú */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
