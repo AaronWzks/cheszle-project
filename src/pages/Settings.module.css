@@ -39,7 +39,7 @@
 }
 
 .checkbox:checked + .track {
-  background: var(--verde);
+  background: var(--verde-oscuro); /* 4.B2: se distingue del fondo blanco */
 }
 
 .checkbox:checked + .track::after {
@@ -47,6 +47,6 @@
 }
 
 .checkbox:focus-visible + .track {
-  outline: 3px solid var(--amarillo);
+  outline: 3px solid var(--texto-oscuro); /* 4.B2: el amarillo no se ve sobre blanco */
   outline-offset: 3px;
 }

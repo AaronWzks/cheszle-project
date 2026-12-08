@@ -1,9 +1,19 @@
+import { useRef, useState } from 'react';
 import { useGame } from '../state/GameContext';
-import { isBlocked } from '../engine/board';
+import { isBlocked, findPiece } from '../engine/board';
 import { isInCheck } from '../engine';
 import Square from './Square';
 import styles from './Board.module.css';
+import { getSquareName } from './labels';
 import { loadProgress } from '../services/storage';
+
+// 4.B2: cuánto se mueve el foco con cada flecha.
+const ARROWS = {
+  ArrowUp: { dx: 0, dy: -1 },
+  ArrowDown: { dx: 0, dy: 1 },
+  ArrowLeft: { dx: -1, dy: 0 },
+  ArrowRight: { dx: 1, dy: 0 },
+};
 
 /**
  * Dibuja el tablero del estado compartido, con y = 0 arriba.
@@ -26,15 +36,52 @@ export default function Board({ onSquareClick, disabled = false }) {
     black: isInCheck(state.board, 'black', state.obstacles),
   };
 
+  const height = state.board.length;
+  const width = state.board[0].length;
+  const boardRef = useRef(null);
+
+  // 4.B2: solo una casilla se alcanza con Tab (tabIndex 0); a las demás se llega
+  // con las flechas. Sin esto habría que pulsar Tab 64 veces para salir del tablero.
+  // Se empieza en el rey blanco, o en la esquina si no hay.
+  const [active, setActive] = useState(function () {
+    const king = findPiece(state.board, (p) => p.type === 'king' && p.color === 'white');
+    return king ? { x: king.x, y: king.y } : { x: 0, y: 0 };
+  });
+
+  function handleKeyDown(event) {
+    const arrow = ARROWS[event.key];
+    // Con Alt, Ctrl... las flechas son atajos del navegador (Alt + ← = atrás).
+    if (!arrow || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    event.preventDefault(); // que la página no se desplace
+    const x = active.x + arrow.dx;
+    const y = active.y + arrow.dy;
+    if (x < 0 || x >= width || y < 0 || y >= height) return; // borde del tablero
+
+    // Las casillas son los hijos del tablero, fila a fila. Al recibir el foco,
+    // la casilla se guarda en active (ver onFocus).
+    boardRef.current.children[y * width + x].focus();
+  }
+
+  function handleFocus(event) {
+    const index = [...boardRef.current.children].indexOf(event.target);
+    if (index !== -1) {
+      setActive({ x: index % width, y: Math.floor(index / width) });
+    }
+  }
+
   return (
       <div
+      ref={boardRef}
+      onKeyDown={handleKeyDown}
+      onFocus={handleFocus}
       // 2.C3: con disabled añadimos la clase que bloquea los clics (ver Board.module.css)
       className={disabled ? `${styles.board} ${styles.disabled}` : styles.board}
       role="group"
       aria-label="Tablero de ajedrez"
       aria-busy={disabled} // avisa a los lectores de pantalla de que está «ocupado»
       style={{
-        gridTemplateColumns: `repeat(${state.board[0].length}, var(--casilla))`,
+        gridTemplateColumns: `repeat(${width}, var(--casilla))`,
       }}
     >
       {state.board.map((fila, y) =>
@@ -62,6 +109,8 @@ export default function Board({ onSquareClick, disabled = false }) {
               key={`${x}-${y}`}
               x={x}
               y={y}
+              name={getSquareName(x, y, height)}
+              tabIndex={active.x === x && active.y === y ? 0 : -1}
               piece={piece}
               isHighlighted={isHighlighted}
               isSelected={isSelected}

@@ -102,6 +102,8 @@ h1, h2, h3, p { margin: 0; }
 
 /* Foco visible para quien usa teclado (Tab) */
 :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+/* 4.B2: sobre fondo blanco el amarillo no se distingue, usamos el oscuro */
+.modal :focus-visible { outline-color: var(--texto-oscuro); }
 
 /* --------------------------------------------------------------------------
    3. ESTRUCTURA DE PÁGINA
@@ -370,7 +372,7 @@ input[type="range"] { width: 100%; accent-color: var(--verde); }
 .selector button[aria-pressed="true"] { background: var(--verde); }
 
 .interruptor {                                  /* toggle 60x30 */
-  width: 60px; height: 30px; border-radius: 15px; border: 0; background: #C5D3DE; position: relative;
+  width: 60px; height: 30px; border-radius: 15px; border: 0; background: #6F8499; position: relative;
 }
 .interruptor::after {
   content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px;

@@ -42,7 +42,7 @@
   }
 
   /* La seleccionada no se aclara: la capa taparía su borde. */
-  .square:hover:not(:disabled, .selected)::before {
+  .square:hover:not(.obstacle, .selected)::before {
     opacity: 1;
   }
 }
@@ -89,22 +89,17 @@
   box-shadow: inset 0 0 0 4px var(--texto-oscuro);
 }
 
+/* 4.B2: foco con dos anillos, blanco por fuera y azul por dentro. Con uno solo
+   no bastaba: el amarillo casi no se veía sobre las casillas claras. */
 .square:focus-visible {
-  outline: 3px solid var(--amarillo);
+  outline: 3px solid var(--texto-claro);
   outline-offset: -3px;
+  box-shadow: inset 0 0 0 7px var(--azul-mov);
 }
 
-/* El lector de pantalla lee las coordenadas, aunque no se dibujen. */
-.coordinates {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+/* Con foco y seleccionada: el anillo de dentro es oscuro, como el de .selected */
+.selected:focus-visible {
+  box-shadow: inset 0 0 0 7px var(--texto-oscuro);
 }
 
 .target {

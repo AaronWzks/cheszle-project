@@ -81,7 +81,7 @@
 /* "casilla verde" con el mismo verde que la casilla objetivo del tablero */
 .objetivo {
   background: var(--verde-suave);
-  color: var(--verde-oscuro);
+  color: var(--texto-oscuro); /* 4.B2: el verde oscuro se quedaba en 3:1 */
   font-weight: 700;
   padding: 0 6px;
   border-radius: 4px;

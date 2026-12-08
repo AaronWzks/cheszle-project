@@ -1,11 +1,13 @@
 import Piece from './Piece';
 import styles from './Square.module.css';
+import { getPieceName } from './labels';
 
 /**
  * Dibuja una casilla y comunica su pulsación mediante onClick.
  * @param {object} props
  * @param {number} props.x Columna, empezando en cero.
  * @param {number} props.y Fila, empezando en cero por arriba.
+ * @param {string} props.name Nombre de la casilla en notación de ajedrez, por ejemplo «e4».
  * @param {import('../engine/mockState.js').Piece | null} props.piece
  * @param {boolean} [props.isHighlighted=false] Es un destino resaltado.
  * @param {boolean} [props.isSelected=false] Es la casilla seleccionada.
@@ -15,6 +17,7 @@ import styles from './Square.module.css';
  * @param {boolean} [props.isLastMove=false] Es el origen o el destino de la última jugada.
  * @param {import('../engine/mockState.js').Position | null} [props.moveFrom=null]
  *   Si la pieza acaba de llegar aquí, casilla desde la que viene (para animarla).
+ * @param {number} [props.tabIndex] 0 si se llega a ella con Tab; -1 si solo con las flechas.
  * @param {() => void} props.onClick Función que se ejecuta al pulsar.
  */
 export default function Square(props) {
@@ -81,20 +84,29 @@ export default function Square(props) {
     classes.push(styles.selected);
   }
 
+  // 4.B2: lo que lee el lector de pantalla, por ejemplo «e4, caballo blanco».
+  const label = [props.name];
+  if (isObstacle) {
+    label.push('obstáculo');
+  } else {
+    label.push(piece !== null ? getPieceName(piece.type, piece.color) : 'vacía');
+  }
+  if (isTarget) label.push('casilla objetivo');
+  if (isCheck) label.push('en jaque');
+  if (isHighlighted) label.push('movimiento posible');
+
   return (
     <button
       type="button"
       className={classes.join(' ')}
       aria-pressed={isSelected}
-      disabled={isObstacle}
-      onClick={onClick}
+      aria-label={label.join(', ')}
+      // aria-disabled y no disabled: así las flechas pueden pasar por el muro y
+      // el lector de pantalla lo anuncia, pero pulsarlo no hace nada.
+      aria-disabled={isObstacle || undefined}
+      tabIndex={props.tabIndex}
+      onClick={isObstacle ? undefined : onClick}
     >
-      <span className={styles.coordinates}>
-        Casilla ({x}, {y}){isTarget && ' — Casilla objetivo'}
-        {isObstacle && ' — Obstáculo'}
-        {isCheck && ' — Rey en jaque'}
-      </span>
-
       {/* DE AARÓN: estrella en la casilla objetivo */}
       {isTarget && (
         <span className={styles.targetMarker} aria-hidden="true">

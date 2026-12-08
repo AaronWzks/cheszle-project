@@ -33,9 +33,19 @@ se guardan en un array y `join(' ')` las convierte en el texto de `className`.
 `piece !== null && <Piece ... />` muestra el componente de la pieza cuando la
 casilla está ocupada. Si está vacía, React no dibuja ese elemento.
 
-Se usa un botón nativo para permitir clic, Enter y espacio. El texto de coordenadas
-se oculta visualmente y sigue disponible para lectores de pantalla, junto con el
-texto alternativo de `Piece`. `aria-pressed` comunica si la casilla está seleccionada.
+Se usa un botón nativo para permitir clic, Enter y espacio. `aria-label` describe la
+casilla a los lectores de pantalla: «e4, caballo blanco», «d5, vacía». También indica
+si es un obstáculo, la casilla objetivo, un rey en jaque o un movimiento posible. Los
+textos salen de `labels.js`. `aria-pressed` comunica si la casilla está seleccionada.
+
+## Teclado (4.B2)
+
+- **Tab** entra en el tablero (al empezar, en el rey blanco) y otra vez Tab sale de él.
+- Las **flechas** mueven el foco de casilla en casilla, también por los obstáculos.
+- **Enter** o espacio seleccionan la pieza o la mueven.
+
+Solo la casilla guardada en `active` tiene `tabIndex` 0; las demás tienen -1. Los
+obstáculos usan `aria-disabled` en lugar de `disabled` para poder recibir el foco.
 
 ## Board y los clics
 
