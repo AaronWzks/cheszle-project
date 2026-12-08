@@ -42,7 +42,7 @@ Medido el 05/12/2026 (Node 22). Los tiempos cambian según el ordenador; lo impo
 | hard | easy-1 | 4 | 8.80 | 26.80 | No |
 | hard | prueba-cargado | 4 | 484.44 | 859.68 | No |
 
-Prueba 2: Ordenador M
+Prueba 2: Ordenador MJ
 
 | Dificultad | Nivel | Profundidad | Tiempo medio (ms) | Tiempo máximo (ms) | ¿Supera 3 s? |
 |---|---|---|---|---|---|
