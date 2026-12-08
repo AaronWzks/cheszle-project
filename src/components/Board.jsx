@@ -1,5 +1,6 @@
 import { useGame } from '../state/GameContext';
 import { isBlocked } from '../engine/board';
+import { isInCheck } from '../engine';
 import Square from './Square';
 import styles from './Board.module.css';
 import { loadProgress } from '../services/storage';
@@ -18,6 +19,12 @@ export default function Board({ onSquareClick, disabled = false }) {
   //?? null significa "si no existe, usa null". 
   // Es una protección por si algún test crea un estado sin ese campo.
   const lastMove = state.lastMove ?? null; 
+
+  // 4.B1: qué reyes están en jaque, para pintar su casilla de rojo.
+  const inCheck = {
+    white: isInCheck(state.board, 'white', state.obstacles),
+    black: isInCheck(state.board, 'black', state.obstacles),
+  };
 
   return (
       <div
@@ -60,6 +67,7 @@ export default function Board({ onSquareClick, disabled = false }) {
               isSelected={isSelected}
               isTarget={isTarget}
               isObstacle={isBlocked(state.obstacles, { x, y })}
+              isCheck={piece !== null && piece.type === 'king' && inCheck[piece.color]}
               isLastMove={isLastFrom || isLastTo}   //es true si la casilla es el origen o (||) el destino. La usaremos para pintarlas de amarillo suave.                
               moveFrom={isLastTo ? lastMove.from : null}  //solo tiene valor en la casilla de destino: le dice de qué casilla viene la pieza. En las demás casillas vale null.      
               onClick={() => onSquareClick({ x, y })}

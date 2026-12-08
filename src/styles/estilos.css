@@ -125,7 +125,9 @@ h1, h2, h3, p { margin: 0; }
   border: 0;
   border-radius: var(--radio-cuadro);
   font-size: 24px; line-height: 1; padding: 0;   /* 24px: que ❚❚ quepa dentro del cuadro */
+  transition: filter .1s;
 }
+.btn-cuadro:hover { filter: brightness(1.25); }
 
 .pantalla {                                    /* contenido centrado */
   flex: 1;
@@ -134,6 +136,12 @@ h1, h2, h3, p { margin: 0; }
   margin: 0 auto;
   padding: var(--e3);
 }
+/* 4.B1: cada pantalla aparece con un fundido al entrar en ella */
+@media (prefers-reduced-motion: no-preference) {
+  .pantalla { animation: entrar-pantalla 200ms ease-out; }
+}
+@keyframes entrar-pantalla { from { opacity: 0; } }
+
 .pantalla--centrada {                          /* Inicio, Superado, No superado */
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; gap: var(--e2);
@@ -181,7 +189,10 @@ h1, h2, h3, p { margin: 0; }
   background: var(--rojo); color: var(--texto-claro); border: 0;
   box-shadow: 0 4px 0 #8A2723;
 }
+.btn--peligro:hover  { filter: brightness(1.1); }
+.btn--peligro:active { transform: translateY(4px); box-shadow: none; }
 .btn--peligro-borde { background: transparent; color: var(--rojo-oscuro); border: 2px solid var(--rojo); }
+.btn--peligro-borde:hover { background: var(--rojo-suave); }
 
 .btn__sub { display: block; font-size: var(--t-mini); font-weight: 400; }  /* "Nivel 3" bajo Continuar */
 .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -395,5 +406,9 @@ input[type="range"] { width: 100%; accent-color: var(--verde); }
 }
 
 /* Respeta a quien desactiva las animaciones (también el ajuste "Animaciones") */
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-body.sin-animaciones * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+/* * no incluye los pseudoelementos: hay que nombrarlos aparte */
+body.sin-animaciones *,
+body.sin-animaciones *::before,
+body.sin-animaciones *::after,
+body.sin-animaciones *::backdrop { transition: none !important; animation: none !important; }
