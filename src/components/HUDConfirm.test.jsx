@@ -113,3 +113,27 @@ describe('HUD: confirmar Salir y Reiniciar (4.B3)', function () {
     expect(screen.queryByRole('dialog')).toBe(null);
   });
 });
+
+describe('HUD: ayuda durante la partida (4.B3, P6)', function () {
+  it('«?» abre «Cómo jugar» y al cerrarla la partida sigue igual', function () {
+    renderHUD({ moveCount: 3 });
+
+    press('Cómo jugar');
+    expect(screen.getByRole('dialog', { name: 'Cómo jugar' })).toBeTruthy();
+
+    press('Entendido');
+    expect(screen.queryByRole('dialog')).toBe(null);
+    expect(screen.getByText('Movimientos restantes: 17')).toBeTruthy();
+  });
+
+  it('se cierra si la partida termina, y después se puede volver a abrir', function () {
+    renderHUD({ objective: { type: 'reachSquare', target: { x: 4, y: 1 } } });
+
+    press('Cómo jugar');
+    press('terminar');
+    expect(screen.queryByRole('dialog')).toBe(null);
+
+    press('Cómo jugar');
+    expect(screen.getByRole('dialog', { name: 'Cómo jugar' })).toBeTruthy();
+  });
+});

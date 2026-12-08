@@ -1,4 +1,4 @@
-// 4.B2 · Textos que leen los lectores de pantalla.
+// 4.B2 · Textos de las piezas y las casillas, sobre todo para los lectores de pantalla.
 
 // Las piezas femeninas llevan «blanca/negra» en vez de «blanco/negro».
 const PIECE_NAMES = {
@@ -32,4 +32,19 @@ export function getPieceName(type, color) {
  */
 export function getSquareName(x, y, height) {
   return `${String.fromCharCode('a'.charCodeAt(0) + x)}${height - y}`;
+}
+
+/**
+ * Explica por qué no vale una jugada (4.B3, P9).
+ * @param {string} type Tipo de la pieza que se quería mover.
+ * @param {boolean} kingInCheck true si la pieza llega, pero su rey quedaría en jaque.
+ * @returns {string}
+ */
+export function getInvalidMoveText(type, kingInCheck) {
+  if (kingInCheck) {
+    return 'Tu rey quedaría en jaque.';
+  }
+
+  const { name, feminine } = PIECE_NAMES[type];
+  return `${feminine ? 'La' : 'El'} ${name} no puede ir a esa casilla.`;
 }

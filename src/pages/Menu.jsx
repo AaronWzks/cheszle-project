@@ -5,51 +5,15 @@
 import { useState } from 'react';
 // Link es un enlace interno: cambia de pantalla sin recargar la página.
 import { Link } from 'react-router-dom';
-// Ventana modal que ya existe en el proyecto (Fase 2).
-import Modal from '../components/Modal';
-// Icono SVG de una pieza (Tarea 1.C2). Lo usamos en la ventana de ayuda.
-import Piece from '../components/Piece';
+// Ventana «Cómo jugar», la misma que se abre durante la partida.
+import HelpModal from '../components/HelpModal';
 // Lista de niveles, en el orden en que se juegan.
 import levels from '../engine/levels.json';
-// Dibujo del muro: el mismo SVG que usa el tablero para los obstáculos (Tarea 3.B3 de Adri).
-// Al importar un .svg, Vite nos da su dirección para usarla en <img src=...>.
-import obstacleImg from '../assets/obstacle.svg';
 // Lee el progreso guardado en el navegador (Tarea 3.A1 de Aarón).
 import { loadProgress } from '../services/storage';
 // Estilos solo de esta pantalla. Se usan como styles.nombre y no chocan con otras pantallas.
 import styles from './Menu.module.css';
 import cheszleLogo from '../assets/cheszle-logo.webp';
-
-/**
- * Piezas que se explican en "Cómo jugar".
- * Es una lista de objetos: cada objeto tiene el tipo (el mismo que usa el motor
- * y el nombre del archivo SVG), el nombre en castellano y cómo se mueve.
- * Si algún día se añade una pieza nueva, basta con añadir una línea aquí.
- */
-const PIEZAS = [
-  {
-    type: 'king',
-    nombre: 'Rey',
-    movimiento: 'Una casilla en cualquier dirección. Es tu pieza principal.',
-  },
-  {
-    type: 'queen',
-    nombre: 'Reina',
-    movimiento: 'Todas las casillas que quiera en línea recta o en diagonal.',
-  },
-  { type: 'rook', nombre: 'Torre', movimiento: 'Todas las casillas que quiera en línea recta.' },
-  { type: 'bishop', nombre: 'Alfil', movimiento: 'Todas las casillas que quiera en diagonal.' },
-  {
-    type: 'knight',
-    nombre: 'Caballo',
-    movimiento: 'Salta en forma de L. Es la única pieza que salta.',
-  },
-  {
-    type: 'pawn',
-    nombre: 'Peón',
-    movimiento: 'Avanza una casilla hacia delante y captura en diagonal.',
-  },
-];
 
 /**
  * Busca el último nivel desbloqueado siguiendo el orden de levels.json.
@@ -153,75 +117,7 @@ export default function Menu() {
 
       {/* && significa: "si showHelp es true, dibuja lo de la derecha".
           Si es false, no se dibuja nada y la ventana desaparece. */}
-      {showHelp && (
-        <Modal
-          title="Cómo jugar"
-          text="Cada nivel es una partida corta contra la IA. Tú juegas con las blancas."
-          onClose={closeHelp}
-        >
-          <div className={styles.ayuda}>
-            <section aria-labelledby="ayuda-objetivo">
-              <h3 id="ayuda-objetivo" className="modal__etiqueta">
-                OBJETIVO
-              </h3>
-              <ul className={styles.lista}>
-                <li>
-                  Cumple el objetivo del nivel: llevar a tu rey a la{' '}
-                  <span className={styles.objetivo}>casilla verde ★</span> o dar jaque mate al rey
-                  negro.
-                </li>
-                <li>Hazlo antes de gastar el número máximo de movimientos.</li>
-                <li>Si tu rey recibe jaque mate o se acaban los movimientos, pierdes el nivel.</li>
-                <li>Al superar un nivel se desbloquea el siguiente.</li>
-              </ul>
-            </section>
-
-            <section aria-labelledby="ayuda-piezas">
-              <h3 id="ayuda-piezas" className="modal__etiqueta">
-                LAS PIEZAS
-              </h3>
-              {/* .map recorre la lista PIEZAS y crea una fila por cada pieza.
-                  key es obligatorio en listas: un identificador único para que React
-                  sepa qué fila es cada una. */}
-              {PIEZAS.map((pieza) => (
-                <div key={pieza.type} className="pieza-fila">
-                  <span className={`pieza-fila__icono ${styles.icono}`} aria-hidden="true">
-                    <Piece type={pieza.type} color="white" />
-                  </span>
-                  <span>
-                    <span className={styles.nombre}>{pieza.nombre}</span>
-                    <span className={styles.descripcion}>{pieza.movimiento}</span>
-                  </span>
-                </div>
-              ))}
-            </section>
-
-            <section aria-labelledby="ayuda-obstaculos">
-              <h3 id="ayuda-obstaculos" className="modal__etiqueta">
-                OBSTÁCULOS
-              </h3>
-              <div className="pieza-fila">
-                {/* El mismo dibujo de muro que se ve en el tablero.
-                    alt="" porque es decorativo: el nombre "Muro" ya va al lado. */}
-                <span className="pieza-fila__icono" aria-hidden="true">
-                  <img src={obstacleImg} alt="" className={styles.muro} />
-                </span>
-                <span>
-                  <span className={styles.nombre}>Muro</span>
-                  <span className={styles.descripcion}>
-                    Casilla bloqueada: ninguna pieza puede pararse en ella ni atravesarla. Solo el
-                    caballo puede saltarla. Se colocan al azar en cada partida.
-                  </span>
-                </span>
-              </div>
-            </section>
-          </div>
-
-          <button type="button" className="btn btn--principal" onClick={closeHelp}>
-            Entendido
-          </button>
-        </Modal>
-      )}
+      {showHelp && <HelpModal onClose={closeHelp} />}
     </div>
   );
 }

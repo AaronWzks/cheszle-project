@@ -5,6 +5,7 @@ import {
   isInCheck,
   getLegalMoves,
   isLegalMove,
+  leavesKingInCheck,
   hasAnyLegalMove,
   isCheckmate,
   isStalemate,
@@ -475,5 +476,32 @@ describe('reachSquare: llegada a la casilla objetivo', () => {
         to: { x: 4, y: 7 },
       }),
     ).toBe(false);
+  });
+});
+
+describe('leavesKingInCheck (4.B3)', () => {
+  // La torre blanca está clavada: tapa el jaque de la torre negra a su rey.
+  const state = stateWith([
+    [4, 0, W('king')],
+    [4, 2, W('rook')],
+    [4, 6, B('rook')],
+    [0, 7, B('king')],
+  ]);
+  const from = { x: 4, y: 2 };
+
+  it.each([
+    ['true si la pieza llega pero está clavada', { x: 0, y: 2 }, true],
+    ['false si la jugada es legal', { x: 4, y: 4 }, false],
+    ['false si la pieza no llega a la casilla', { x: 5, y: 3 }, false],
+  ])('%s', (_, to, expected) => {
+    expect(leavesKingInCheck(state, { from, to })).toBe(expected);
+  });
+
+  it('false si el destino es el rey enemigo: no se captura', () => {
+    const attack = stateWith([
+      [0, 0, W('rook')],
+      [0, 7, B('king')],
+    ]);
+    expect(leavesKingInCheck(attack, { from: { x: 0, y: 0 }, to: { x: 0, y: 7 } })).toBe(false);
   });
 });

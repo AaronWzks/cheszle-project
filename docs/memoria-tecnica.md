@@ -41,8 +41,8 @@ El diseño del juego no cambia: niveles contra una IA, objetivos distintos en ca
 Se mantiene el patrón **MVC** del Entregable 3, adaptado a React:
 
 - **Modelo (`src/engine/`)**: toda la lógica del juego. Es **JavaScript puro**: no importa nada de React. Esta es la regla más importante del proyecto, porque permite probar el motor sin pantalla y usarlo dentro del Web Worker de la IA.
-- **Controlador (`src/state/`)**: `GameContext` guarda el estado de la partida y `gameReducer` es la única función que puede cambiarlo. Recibe acciones (`START`, `SELECT`, `DESELECT`, `MOVE`, `SET_AI_THINKING`) y llama al motor.
-- **Vista (`src/pages/` y `src/components/`)**: pantallas completas (Menu, LevelSelect, Game, Settings) y piezas reutilizables (Board, Square, Piece, HUD, Modal, AIThinking). Solo leen el estado y envían acciones.
+- **Controlador (`src/state/`)**: `GameContext` guarda el estado de la partida y `gameReducer` es la única función que puede cambiarlo. Recibe acciones (`START`, `SELECT`, `DESELECT`, `INVALID_MOVE`, `MOVE`, `SET_AI_THINKING`) y llama al motor.
+- **Vista (`src/pages/` y `src/components/`)**: pantallas completas (Menu, LevelSelect, Game, Settings) y piezas reutilizables (Board, Square, Piece, HUD, Modal, HelpModal, AIThinking). Solo leen el estado y envían acciones.
 - **Servicios (`src/services/`)**: `storage.js` (guardar y cargar el progreso) y `sound.js` (sonido al mover).
 
 ### 2.3 El contrato del motor
@@ -83,7 +83,7 @@ flowchart TB
     Game --> Modal
   end
   subgraph CTRL["CONTROLADOR · state/"]
-    Ctx["GameContext<br/>GameProvider + useGame()"] --> Red["gameReducer<br/>START · SELECT · DESELECT<br/>MOVE · SET_AI_THINKING"]
+    Ctx["GameContext<br/>GameProvider + useGame()"] --> Red["gameReducer<br/>START · SELECT · DESELECT<br/>INVALID_MOVE · MOVE · SET_AI_THINKING"]
   end
   subgraph SERV["SERVICIOS · services/"]
     Sto["storage.js"]
@@ -144,6 +144,7 @@ classDiagram
     highlights : Position[]
     lastMove : Move | null
     aiThinking : boolean
+    moveError : string | null
   }
   class Piece {
     id : string

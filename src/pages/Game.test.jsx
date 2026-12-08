@@ -152,3 +152,49 @@ describe('Game: indicador «IA pensando...» (2.C3)', () => {
     await waitFor(() => expect(board.getAttribute('aria-busy')).toBe('false'));
   });
 });
+
+describe('Game: movimiento no válido (4.B3, P9)', () => {
+  const notice = () => screen.getByRole('status').textContent;
+
+  it('explica que la pieza no llega a la casilla', () => {
+    renderGame();
+    click(4, 0);
+    click(7, 7);
+    expect(notice()).toContain('El rey no puede ir a esa casilla.');
+    expect(isSelected(4, 0)).toBe(false);
+  });
+
+  it('explica que el rey quedaría en jaque', () => {
+    let board = createBoard(8, 8);
+    board = setPiece(board, { x: 4, y: 0 }, { id: 'w-king', type: 'king', color: 'white' });
+    board = setPiece(board, { x: 0, y: 1 }, { id: 'b-rook', type: 'rook', color: 'black' });
+    renderGame({ ...createMockState(), board });
+
+    click(4, 0);
+    click(4, 1);
+    expect(notice()).toContain('Tu rey quedaría en jaque.');
+    expect(pieceIn(4, 0)).toBe('Rey blanco');
+  });
+
+  it('el aviso desaparece al volver a seleccionar y al reiniciar', () => {
+    renderGame();
+    click(4, 0);
+    click(7, 7);
+    click(4, 0);
+    expect(notice()).toBe('');
+
+    click(7, 7);
+    expect(notice()).not.toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+    expect(notice()).toBe('');
+  });
+
+  it('no avisa al cancelar la selección ni al pulsar sin nada seleccionado', () => {
+    renderGame();
+    click(4, 0);
+    click(4, 0);
+    expect(notice()).toBe('');
+    click(7, 7);
+    expect(notice()).toBe('');
+  });
+});

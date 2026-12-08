@@ -109,6 +109,22 @@ export function isLegalMove(state, { from, to }) {
 }
 
 /**
+ * ¿La jugada no vale solo porque dejaría al propio rey en jaque?
+ * La interfaz lo usa para explicar por qué no se puede hacer (4.B3, P9).
+ * @param {GameState} state
+ * @param {{ from: Position, to: Position }} move
+ * @returns {boolean} false si la jugada es legal o si la pieza no llega a esa casilla.
+ */
+export function leavesKingInCheck(state, { from, to }) {
+  const piece = getPiece(state.board, from);
+  // La casilla de un rey tampoco es un destino válido, pero por otro motivo.
+  if (!piece || getPiece(state.board, to)?.type === 'king') return false;
+  const candidates = PIECES[piece.type].getMoves(state.board, from, piece, state.obstacles);
+  const canReach = candidates.some((m) => m.x === to.x && m.y === to.y);
+  return canReach && !isLegalMove(state, { from, to });
+}
+
+/**
  * Todas las jugadas legales de `color`, recorriendo sus piezas fila a fila.
  * La usa la IA (minimax) para generar las jugadas de cada nodo.
  * @param {GameState} state

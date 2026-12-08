@@ -24,7 +24,7 @@ import { createObstacles } from './obstacles';
 import { chooseMove } from './ai/chooseMove';
 import { DEPTH, RANDOM_MOVE_CHANCE } from './ai/config';
 
-export { isInCheck, isCheckmate, hasAnyLegalMove } from './rules';
+export { isInCheck, isCheckmate, hasAnyLegalMove, leavesKingInCheck } from './rules';
 
 /** @typedef {import('./mockState').GameState} GameState */
 /** @typedef {import('./mockState').Position} Position */
