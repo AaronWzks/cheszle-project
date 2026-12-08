@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 // Ventana modal que ya existe en el proyecto (Fase 2).
 import Modal from '../components/Modal';
-// Icono SVG de una pieza (Tarea 1.C2). Lo usamos en el logo y en la ayuda.
+// Icono SVG de una pieza (Tarea 1.C2). Lo usamos en la ventana de ayuda.
 import Piece from '../components/Piece';
 // Lista de niveles, en el orden en que se juegan.
 import levels from '../engine/levels.json';
@@ -18,6 +18,7 @@ import obstacleImg from '../assets/obstacle.svg';
 import { loadProgress } from '../services/storage';
 // Estilos solo de esta pantalla. Se usan como styles.nombre y no chocan con otras pantallas.
 import styles from './Menu.module.css';
+import cheszleLogo from '../assets/cheszle-logo.webp';
 
 /**
  * Piezas que se explican en "Cómo jugar".
@@ -105,12 +106,10 @@ export default function Menu() {
       <div className={styles.tablero} aria-hidden="true" />
 
       <main className={`pantalla pantalla--centrada ${styles.contenido}`}>
-        {/* Logo: círculo verde con el caballo blanco de nuestras piezas SVG */}
-        <div className={`logo ${styles.logo}`} aria-hidden="true">
-          <Piece type="knight" color="white" />
-        </div>
-
-        <h1 className="inicio__titulo">AJEDREZ</h1>
+        {/* Logotipo oficial de Cheszle, adaptable a distintos tamaños de pantalla. */}
+        <h1 className={styles.marca}>
+          <img src={cheszleLogo} alt="Cheszle" className={styles.logotipo} />
+        </h1>
         <p className="inicio__subtitulo">Supera los niveles y vence a la IA</p>
 
         {/* <nav> agrupa los enlaces principales de la pantalla */}
@@ -168,7 +167,7 @@ export default function Menu() {
               <ul className={styles.lista}>
                 <li>
                   Cumple el objetivo del nivel: llevar a tu rey a la{' '}
-                  <span className={styles.objetivo}>casilla verde ★</span>  o dar jaque mate al rey
+                  <span className={styles.objetivo}>casilla verde ★</span> o dar jaque mate al rey
                   negro.
                 </li>
                 <li>Hazlo antes de gastar el número máximo de movimientos.</li>
