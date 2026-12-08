@@ -85,6 +85,14 @@
   font-weight: 700;
   padding: 0 6px;
   border-radius: 4px;
+  /*Solucionar error linea verde*/
+  /* inline-block: el resaltado pasa a ser una sola caja que no se puede partir.
+     Sigue dentro de la frase como si fuera una palabra, pero el navegador
+     ya no puede dividirlo en trozos (así desaparecen los trocitos verdes sueltos). */
+  display: inline-block;
+  /* nowrap: "casilla verde ★" siempre va junto en la misma línea.
+     Si no cabe al final de una línea, pasa entero a la siguiente. */
+  white-space: nowrap;
 }
 
 /* Icono de la pieza dentro de su cuadro gris */

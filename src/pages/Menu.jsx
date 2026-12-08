@@ -168,7 +168,7 @@ export default function Menu() {
               <ul className={styles.lista}>
                 <li>
                   Cumple el objetivo del nivel: llevar a tu rey a la{' '}
-                  <span className={styles.objetivo}>casilla verde ★</span> o dar jaque mate al rey
+                  <span className={styles.objetivo}>casilla verde ★</span>  o dar jaque mate al rey
                   negro.
                 </li>
                 <li>Hazlo antes de gastar el número máximo de movimientos.</li>
