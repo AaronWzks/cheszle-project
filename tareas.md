@@ -1,0 +1,113 @@
+# Tareas
+
+## Fase 0 — Setup y migración
+
+### Aarón
+
+- [x] 0.A1 · Crear el repositorio y las ramas
+- [x] 0.A2 · Crear el proyecto con Vite y las herramientas
+- [x] 0.A3 · Configurar la integración continua (CI)
+
+### Adri
+
+- [x] 0.B1 · Escribir el contrato del motor (engine/index.js)
+- [x] 0.B2 · Definir la forma del estado de la partida
+- [x] 0.B3 · Crear GameContext y el reducer
+- [x] 0.B4 · Adaptar el JSON de niveles
+
+### MªJosé
+
+- [x] 0.C1 · Adaptar los mockups a web
+- [x] 0.C2 · Crear el sistema de diseño
+- [x] 0.C3 · Configurar la navegación (React Router)
+
+## Fase 1 — Núcleo jugable
+
+### Aarón
+
+- [x] 1.A1 · Lógica del tablero (board.js)
+- [x] 1.A2 · Componentes Board y Square
+- [x] 1.A3 · Tests del componente Board
+
+### Adri
+
+- [x] 1.B1 · Movimientos de las piezas clásicas
+- [x] 1.B2 · Reglas: movimientos legales, jaque y jaque mate (rules.js)
+- [x] 1.B3 · Interfaz: seleccionar y resaltar movimientos
+- [x] 1.B4 · Documentación: reglas del juego
+
+### MªJosé
+
+- [x] 1.C2 · Diseño visual de las piezas
+- [x] 1.C3 · Animación del movimiento
+
+## Fase 2 — IA y objetivos
+
+### Aarón
+
+- [x] 2.A1 · Lógica de objetivos (objectives.js)
+- [x] 2.A2 · HUD (información de la partida)
+- [x] 2.A3 · Modales de victoria y derrota
+- [x] 2.A4 · Tests y documentación de objetivos
+
+### Adri
+
+- [x] 2.B1 · Función de evaluación (evaluate.js)
+- [x] 2.B2 · Algoritmo Minimax con poda alfa-beta (minimax.js)
+- [x] 2.B3 · Tests de la IA
+
+### MªJosé
+
+- [x] 2.C1 · IA de prueba (mock aleatorio)
+- [x] 2.C2 · Web Worker para la IA
+- [x] 2.C3 · Dificultades e indicador «IA pensando…»
+- [x] 2.C4 · Pantalla de selección de nivel y dificultad
+- [x] 2.C5 · Medir el rendimiento de la IA
+
+## Fase 3 — Niveles, obstáculos y persistencia
+
+### Aarón
+
+- [x] 3.A1 · Servicio de guardado (storage.js)
+- [x] 3.A2 · Desbloqueo de niveles
+- [x] 3.A3 · Pantalla de ajustes
+- [x] 3.A4 · Tests del guardado
+
+### Adri
+
+- [x] 3.B1 · Generación aleatoria de obstáculos (obstacles.js)
+- [x] 3.B2 · Garantizar que el nivel sea resoluble
+- [x] 3.B3 · Visual de los obstáculos
+- [x] 3.B4 · Tests y documentación de obstáculos
+
+### MªJosé
+
+- [x] 3.C1 · Diseñar todos los niveles (levels.json)
+- [x] 3.C2 · Menú principal
+- [x] 3.C3 · Diseño responsive final
+- [x] 3.C4 · Tests de los niveles
+
+## Fase 4 — Pulido, testing y entrega
+
+### Aarón
+
+- [ ] 4.A1 · Optimizar la IA (ordenación de movimientos)
+- [ ] 4.A2 · Corregir bugs del motor
+- [ ] 4.A3 · Memoria: parte técnica del motor y la IA
+
+### Adri
+
+- [x] 4.B1 · Pulir la experiencia de usuario
+- [x] 4.B2 · Accesibilidad
+- [x] 4.B3 · Análisis heurístico de Nielsen (versión web)
+
+### MªJosé
+
+- [ ] 4.C1 · Pruebas manuales en navegadores y dispositivos
+- [ ] 4.C2 · Informe de pruebas
+- [ ] 4.C3 · Despliegue en Vercel
+- [ ] 4.C4 · README del proyecto
+
+### Todos
+
+- [ ] 4.D1 · Memoria y presentación

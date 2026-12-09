@@ -1,0 +1,97 @@
+/* ==========================================================================
+   3.C3 · Diseño responsive del HUD (información de la partida + tablero)
+   - Pantallas anchas (más de 768px): el HUD va AL LADO del tablero.
+   - Pantallas de 768px o menos (móviles): el HUD va ENCIMA del tablero.
+   ========================================================================== */
+
+/* 4.B3 (P6): a la derecha hay dos botones (2 × 48px + 8px). La columna izquierda
+   mide lo mismo para que el título siga centrado.
+   Las dos clases juntas pesan más que .cabecera de estilos.css, que se carga después. */
+:global(.cabecera).header {
+  grid-template-columns: 104px 1fr 104px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--e1);
+}
+
+/* Contenedor de todo: por defecto (escritorio) pone las cosas en FILA. */
+.content {
+  display: flex;
+  flex-direction: row; /* row = una al lado de la otra */
+  align-items: flex-start; /* alineadas por arriba */
+  justify-content: center; /* el conjunto, centrado en la pantalla */
+  gap: var(--e4); /* 32px de separación entre tablero y HUD */
+
+  /* En escritorio el HUD ocupa sitio al lado, así que el tablero tiene menos
+     ancho disponible. Además del min() de estilos.css, la casilla no puede
+     pasar de (ancho de la ventana − 400px) / 8.
+     400px = HUD (280) + separación (32) + márgenes (48) + borde (8) + barra de scroll (~32). */
+  --casilla: min(var(--square-size), calc((100vw - 400px) / 8));
+}
+
+/* Zona del tablero: el aviso «La IA está pensando» y el tablero, en columna. */
+.boardArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+  order: 1; /* order: en escritorio el tablero se dibuja PRIMERO (a la izquierda) */
+}
+
+/* Panel de información (objetivo, turno, movimientos, jaque). */
+.information {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e2);
+  flex: 0 1 340px; /* no crece, puede encoger, mide 340px si cabe */
+  min-width: 280px; /* nunca más estrecho que 280px */
+  order: 2; /* ...y el HUD SEGUNDO (a la derecha), como en el mockup */
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+}
+
+.movements {
+  font-size: var(--t-pequeno);
+  font-weight: 400;
+}
+
+/* --------------------------------------------------------------------------
+   MÓVIL: estas reglas solo se aplican si la ventana mide 768px de ancho o menos.
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  /* En móvil es más importante que quepa el título que centrarlo del todo. */
+  :global(.cabecera).header {
+    grid-template-columns: 48px 1fr 104px;
+  }
+
+  .content {
+    flex-direction: column; /* column = una debajo de la otra */
+    align-items: center;
+    gap: var(--e2);
+    --casilla: var(--square-size); /* el HUD ya no ocupa sitio al lado */
+  }
+
+  .information {
+    order: 0; /* orden normal del HTML: el HUD sale primero → ENCIMA */
+    flex: none;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .boardArea {
+    order: 0;
+  }
+}

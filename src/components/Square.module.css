@@ -1,0 +1,124 @@
+.square {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: var(--casilla);
+  height: var(--casilla);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--texto-oscuro);
+}
+
+.light {
+  background-color: var(--casilla-clara);
+}
+
+.dark {
+  background-color: var(--casilla-oscura);
+}
+
+.square img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* 4.B1: al pasar el ratón la casilla se aclara. Es una capa aparte (::before) para no
+   tapar la pieza ni perder los demás colores (última jugada, jaque, selección).
+   hover: hover = solo con ratón; en móvil se quedaría marcada después de tocar. */
+@media (hover: hover) {
+  .square::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgb(255 255 255 / 0.35);
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+    pointer-events: none;
+  }
+
+  /* La seleccionada no se aclara: la capa taparía su borde. */
+  .square:hover:not(.obstacle, .selected)::before {
+    opacity: 1;
+  }
+}
+
+.highlighted::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 13px;
+  height: 13px;
+  margin: auto;
+  border: 2px solid var(--texto-claro);
+  border-radius: 50%;
+  background-color: var(--azul-mov);
+  pointer-events: none;
+}
+
+.capture::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 4px solid var(--azul-mov);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* origen y destino de la última jugada: capa amarilla suave encima del color. */
+.lastMove {
+  background-image: linear-gradient(
+    rgb(242 182 60 / 0.45),
+    rgb(242 182 60 / 0.45)
+  );
+}
+
+
+/* 3.B3: muro de ladrillos que llena toda la casilla, para no confundirlo con una pieza.
+   El color de fondo solo se ve si la imagen no carga. */
+.obstacle {
+  background: var(--muro) url('../assets/obstacle.svg') center / 100% 100% no-repeat;
+  cursor: not-allowed;
+}
+
+.selected {
+  box-shadow: inset 0 0 0 4px var(--texto-oscuro);
+}
+
+/* 4.B2: foco con dos anillos, blanco por fuera y azul por dentro. Con uno solo
+   no bastaba: el amarillo casi no se veía sobre las casillas claras. */
+.square:focus-visible {
+  outline: 3px solid var(--texto-claro);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 7px var(--azul-mov);
+}
+
+/* Con foco y seleccionada: el anillo de dentro es oscuro, como el de .selected */
+.selected:focus-visible {
+  box-shadow: inset 0 0 0 7px var(--texto-oscuro);
+}
+
+.target {
+  background-color: var(--verde-suave);
+}
+
+/* 4.B1: rey en jaque. Va después de .lastMove y .target para que el rojo gane. */
+.check {
+  background-color: var(--rojo);
+  background-image: none;
+}
+
+.targetMarker {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--verde-oscuro);
+  font-size: calc(var(--casilla) * 0.6);
+  line-height: 1;
+  pointer-events: none;
+}

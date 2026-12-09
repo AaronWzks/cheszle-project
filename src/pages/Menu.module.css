@@ -1,0 +1,80 @@
+/* 3.C2 · Estilos propios del menú principal.
+   Los colores, tamaños y espacios salen de las variables de styles/estilos.css
+   (por ejemplo var(--amarillo) o var(--e2)), igual que en LevelSelect. */
+
+/* Contenedor de toda la pantalla. position: relative permite colocar
+   el tablero de fondo "dentro" de él; overflow: hidden evita que asome fuera. */
+.fondo {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ilustración de fondo: un tablero de ajedrez dibujado solo con CSS.
+   - repeating-conic-gradient pinta un cuadro claro y uno transparente
+     que se repiten (así salen las casillas).
+   - background-size: 96px 96px = 2 x 2 casillas de 48px.
+   - opacity baja: se intuye, pero no molesta para leer.
+   - mask-image lo difumina hacia arriba, para que solo se vea abajo. */
+.tablero {
+  position: absolute;
+  inset: auto 0 0 0; /* pegado abajo, de lado a lado */
+  height: 55%;
+  background-image: repeating-conic-gradient(var(--casilla-clara) 0 25%, transparent 0 50%);
+  background-size: 96px 96px;
+  opacity: 0.08;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  pointer-events: none; /* los clics lo atraviesan */
+}
+
+/* El contenido va por encima del tablero de fondo */
+.contenido {
+  position: relative;
+  z-index: 1;
+}
+
+/* Tamaño del caballo SVG dentro del círculo del logo */
+.logo :global(.pieza) {
+  width: 104px;
+  height: 104px;
+}
+
+/* .btn está pensado para <button>. Como "Jugar" y "Ajustes" son enlaces (<a>),
+   centramos su texto en vertical y quitamos el subrayado.
+   Escribimos :global(.btn).boton (dos clases juntas) para que esta regla "pese" más
+   que la de estilos.css (.btn { display: block }), que se carga después. */
+:global(.btn).boton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* Identidad visual de Cheszle */
+.marca {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.logotipo {
+  display: block;
+  width: clamp(240px, 75vw, 480px);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Adaptación a dispositivos con poca altura de pantalla */
+@media (max-height: 700px) {
+  .logotipo {
+    max-height: 200px;
+    width: auto;
+    max-width: 100%;
+  }
+}

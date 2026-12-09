@@ -1,0 +1,151 @@
+[
+  {
+    "id": "easy-1",
+    "name": "Primer paso",
+    "difficulty": "easy",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "reachSquare", "target": { "x": 4, "y": 7 } },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 4, "y": 0 },
+      { "id": "b-rook-1", "type": "rook", "color": "black", "x": 0, "y": 5 }
+    ],
+    "obstacles": { "count": 3 },
+    "maxMoves": 20
+  },
+  {
+    "id": "easy-2",
+    "name": "La torre",
+    "difficulty": "easy",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "reachSquare", "target": { "x": 4, "y": 7 } },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 1, "y": 0 },
+      { "id": "w-rook-1", "type": "rook", "color": "white", "x": 6, "y": 0 },
+      { "id": "b-king", "type": "king", "color": "black", "x": 0, "y": 7 },
+      { "id": "b-rook-1", "type": "rook", "color": "black", "x": 2, "y": 4 }
+    ],
+    "obstacles": { "count": 2 },
+    "maxMoves": 18
+  },
+  {
+    "id": "easy-3",
+    "name": "Alfil y caballo",
+    "difficulty": "easy",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "reachSquare", "target": { "x": 3, "y": 7 } },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 4, "y": 0 },
+      { "id": "w-bishop-1", "type": "bishop", "color": "white", "x": 2, "y": 0 },
+      { "id": "w-knight-1", "type": "knight", "color": "white", "x": 1, "y": 0 },
+      { "id": "b-king", "type": "king", "color": "black", "x": 7, "y": 7 },
+      { "id": "b-rook-1", "type": "rook", "color": "black", "x": 0, "y": 3 },
+      { "id": "b-rook-2", "type": "rook", "color": "black", "x": 6, "y": 4 }
+    ],
+    "obstacles": { "count": 3 },
+    "maxMoves": 18
+  },
+  {
+    "id": "medium-1",
+    "name": "Escolta",
+    "difficulty": "medium",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "reachSquare", "target": { "x": 1, "y": 7 } },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 4, "y": 0 },
+      { "id": "w-rook-1", "type": "rook", "color": "white", "x": 0, "y": 0 },
+      { "id": "w-bishop-1", "type": "bishop", "color": "white", "x": 2, "y": 0 },
+      { "id": "w-knight-1", "type": "knight", "color": "white", "x": 6, "y": 0 },
+      { "id": "b-king", "type": "king", "color": "black", "x": 7, "y": 7 },
+      { "id": "b-rook-1", "type": "rook", "color": "black", "x": 3, "y": 4 },
+      { "id": "b-knight-1", "type": "knight", "color": "black", "x": 5, "y": 5 },
+      { "id": "b-pawn-1", "type": "pawn", "color": "black", "x": 2, "y": 6 }
+    ],
+    "obstacles": { "count": 4 },
+    "maxMoves": 26
+  },
+  {
+    "id": "medium-2",
+    "name": "Primer mate",
+    "difficulty": "medium",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "checkmate" },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 2, "y": 4 },
+      { "id": "w-queen-1", "type": "queen", "color": "white", "x": 6, "y": 1 },
+      { "id": "b-king", "type": "king", "color": "black", "x": 1, "y": 7 }
+    ],
+    "obstacles": { "count": 2 },
+    "maxMoves": 8
+  },
+  {
+    "id": "medium-3",
+    "name": "Dos torres",
+    "difficulty": "medium",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "checkmate" },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 4, "y": 0 },
+      { "id": "w-rook-1", "type": "rook", "color": "white", "x": 0, "y": 1 },
+      { "id": "w-rook-2", "type": "rook", "color": "white", "x": 7, "y": 2 },
+      { "id": "b-king", "type": "king", "color": "black", "x": 3, "y": 6 },
+      { "id": "b-pawn-1", "type": "pawn", "color": "black", "x": 6, "y": 4 }
+    ],
+    "obstacles": { "count": 3 },
+    "maxMoves": 8
+  },
+  {
+    "id": "hard-1",
+    "name": "Fortaleza",
+    "difficulty": "hard",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "reachSquare", "target": { "x": 3, "y": 7 } },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 3, "y": 0 },
+      { "id": "w-queen-1", "type": "queen", "color": "white", "x": 4, "y": 0 },
+      { "id": "w-rook-1", "type": "rook", "color": "white", "x": 0, "y": 0 },
+      { "id": "w-knight-1", "type": "knight", "color": "white", "x": 6, "y": 0 },
+      { "id": "b-king", "type": "king", "color": "black", "x": 7, "y": 7 },
+      { "id": "b-rook-1", "type": "rook", "color": "black", "x": 0, "y": 6 },
+      { "id": "b-bishop-1", "type": "bishop", "color": "black", "x": 3, "y": 5 },
+      { "id": "b-knight-1", "type": "knight", "color": "black", "x": 1, "y": 4 }
+    ],
+    "obstacles": { "count": 4 },
+    "maxMoves": 28
+  },
+  {
+    "id": "hard-2",
+    "name": "Caballería",
+    "difficulty": "hard",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "checkmate" },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 4, "y": 4 },
+      { "id": "w-rook-1", "type": "rook", "color": "white", "x": 0, "y": 0 },
+      { "id": "w-knight-1", "type": "knight", "color": "white", "x": 2, "y": 3 },
+      { "id": "w-bishop-1", "type": "bishop", "color": "white", "x": 6, "y": 2 },
+      { "id": "b-king", "type": "king", "color": "black", "x": 4, "y": 7 },
+      { "id": "b-knight-1", "type": "knight", "color": "black", "x": 1, "y": 6 },
+      { "id": "b-pawn-1", "type": "pawn", "color": "black", "x": 6, "y": 6 }
+    ],
+    "obstacles": { "count": 3 },
+    "maxMoves": 14
+  },
+  {
+    "id": "hard-3",
+    "name": "La gran final",
+    "difficulty": "hard",
+    "size": { "width": 8, "height": 8 },
+    "objective": { "type": "checkmate" },
+    "pieces": [
+      { "id": "w-king", "type": "king", "color": "white", "x": 4, "y": 2 },
+      { "id": "w-queen-1", "type": "queen", "color": "white", "x": 3, "y": 0 },
+      { "id": "w-rook-1", "type": "rook", "color": "white", "x": 7, "y": 0 },
+      { "id": "b-king", "type": "king", "color": "black", "x": 4, "y": 6 },
+      { "id": "b-knight-1", "type": "knight", "color": "black", "x": 1, "y": 5 },
+      { "id": "b-pawn-1", "type": "pawn", "color": "black", "x": 5, "y": 6 },
+      { "id": "b-pawn-2", "type": "pawn", "color": "black", "x": 3, "y": 6 }
+    ],
+    "obstacles": { "count": 4 },
+    "maxMoves": 12
+  }
+]
