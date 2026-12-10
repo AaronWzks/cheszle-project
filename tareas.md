@@ -94,6 +94,7 @@
 - [ ] 4.A1 · Optimizar la IA (ordenación de movimientos)
 - [ ] 4.A2 · Corregir bugs del motor
 - [ ] 4.A3 · Memoria: parte técnica del motor y la IA
+- [x] 4.C3 · Despliegue en Vercel
 
 ### Adri
 
@@ -103,9 +104,8 @@
 
 ### MªJosé
 
-- [ ] 4.C1 · Pruebas manuales en navegadores y dispositivos
-- [ ] 4.C2 · Informe de pruebas
-- [ ] 4.C3 · Despliegue en Vercel
+- [x] 4.C1 · Pruebas manuales en navegadores y dispositivos
+- [x] 4.C2 · Informe de pruebas
 - [ ] 4.C4 · README del proyecto
 
 ### Todos
