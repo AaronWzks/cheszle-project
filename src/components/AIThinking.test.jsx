@@ -8,7 +8,7 @@ import AIThinking from './AIThinking';
 describe('AIThinking (2.C3)', () => {
   it('muestra el texto cuando visible es true', () => {
     render(<AIThinking visible={true} />);
-    expect(screen.getByRole('status').textContent).toBe('La IA está pensando...');
+    expect(screen.getByRole('status').textContent).toBe('Chester está pensando...');
   });
 
   it('no muestra el texto cuando visible es false (pero el hueco sigue)', () => {

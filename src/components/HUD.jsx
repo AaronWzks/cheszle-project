@@ -73,7 +73,7 @@ export default function HUD(props) {
     turnText = 'Partida terminada'; // 4.B3: ya no le toca a nadie
   } else if (state.turn === 'black') {
     turnClass = 'turno turno--ia';
-    turnText = 'Turno de la IA';
+    turnText = 'Turno de Chester';
   }
 
   // 4.B3: acción que espera confirmación: 'restart', 'exit' o null si no hay ninguna.

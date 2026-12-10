@@ -3,7 +3,7 @@
 Tarea 4.C2. Este documento resume cómo se ha probado Cheszle: los tests automáticos (Vitest) y las pruebas manuales en navegadores y móviles (tarea 4.C1).
 
 - **Fecha del informe:** 9 de diciembre de 2026.
-- **Autora:** MªJosé Rubio Montesinos (Grupo 6).
+- **Autores:** MªJosé pruebas ordenador y Aarón las de Android
 - **Versión probada (manual):** commit `db075a4` (rama `develop`, merge de la PR #69). La PM-09 se volvió a probar después de la PR #71.
 - **Versión probada (automática):** commit `fadcda0` (rama `develop`, merge de la PR #72).
 
