@@ -6,6 +6,7 @@ import levels from '../engine/levels.json';
 import styles from './LevelSelect.module.css';
 // Permite acceder al progreso guardado
 import { loadProgress } from '../services/storage';
+import Crowns from '../components/Crowns';
 
 /**
  * 2.C4 · Las tres secciones de la pantalla, en el orden en que se muestran.
@@ -111,6 +112,7 @@ export default function LevelSelect() {
                   {sectionLevels.map((level) => {
                     const locked = isLocked(level.id, progress);
                     const completed = progress.completed.includes(level.id);
+                    const bestCrowns = progress.crowns[level.id] ?? 0;
                     const classes = ['tarjeta', styles.tarjeta];
 
                     if (!locked) {
@@ -141,6 +143,12 @@ export default function LevelSelect() {
                           <span className="tarjeta__texto">
                             {getObjectiveText(level.objective)}
                           </span>
+
+                          {!locked && (
+                            <span className={styles.coronasNivel}>
+                              <Crowns count={bestCrowns} size="small" />
+                            </span>
+                          )}
 
                           {locked && <span className={styles.oculto}> (bloqueado)</span>}
                           {completed && <span className={styles.oculto}> (completado)</span>}

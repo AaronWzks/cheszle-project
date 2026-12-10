@@ -1,9 +1,9 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-import { GameProvider } from './state/GameContext'
-import './styles/estilos.css'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.jsx';
+import { GameProvider } from './state/GameContext';
+import './styles/estilos.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -11,4 +11,4 @@ createRoot(document.getElementById('root')).render(
       <App />
     </GameProvider>
   </StrictMode>,
-)
+);

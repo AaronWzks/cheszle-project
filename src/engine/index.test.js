@@ -305,7 +305,7 @@ describe('checkStatus con objetivos y reglas reales', function () {
     expect(state).toEqual(snapshot);
   });
 });
- // 4.A2 - Bug: La IA ignora una cancelación previa sin Web Worker
+// 4.A2 - Bug: La IA ignora una cancelación previa sin Web Worker
 describe('Regresión: cancelación de la IA', () => {
   it('devuelve null si la petición ya está cancelada', async () => {
     const controller = new AbortController();
@@ -316,11 +316,7 @@ describe('Regresión: cancelación de la IA', () => {
       turn: 'black',
     };
 
-    const move = await getAIMove(
-      state,
-      'medium',
-      controller.signal
-    );
+    const move = await getAIMove(state, 'medium', controller.signal);
 
     expect(move).toBeNull();
   });

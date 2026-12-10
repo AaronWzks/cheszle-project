@@ -23,9 +23,14 @@
 }
 
 @keyframes open {
-  from { transform: translateY(16px) scale(0.97); opacity: 0; }
+  from {
+    transform: translateY(16px) scale(0.97);
+    opacity: 0;
+  }
 }
 
 @keyframes fade {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }

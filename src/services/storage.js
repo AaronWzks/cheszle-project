@@ -3,6 +3,7 @@
  * @typedef {object} Progress
  * @property {string[]} unlocked Identificadores de los niveles desbloqueados.
  * @property {string[]} completed Identificadores de los niveles superados.
+ * @property {Record<string, number>} crowns Mejor número de coronas por nivel.
  * @property {{ sound: boolean, hints: boolean, animations: boolean }} settings Ajustes del jugador.
  */
 
@@ -16,6 +17,7 @@ function createDefaultProgress() {
   return {
     unlocked: ['easy-1'],
     completed: [],
+    crowns: {},
     settings: {
       sound: true,
       hints: true,
@@ -40,9 +42,40 @@ export function loadProgress() {
 
     const savedProgress = JSON.parse(raw);
 
+    if (
+      savedProgress === null ||
+      typeof savedProgress !== 'object' ||
+      Array.isArray(savedProgress)
+    ) {
+      return defaultProgress;
+    }
+
+    const completed = Array.isArray(savedProgress.completed)
+      ? savedProgress.completed
+      : defaultProgress.completed;
+
+    const unlocked = Array.isArray(savedProgress.unlocked)
+      ? savedProgress.unlocked
+      : defaultProgress.unlocked;
+
+    const savedCrowns = savedProgress.crowns ?? {};
+
+    const crowns = Object.fromEntries(
+      completed.map((levelId) => {
+        const value = savedCrowns[levelId];
+
+        const validCrowns = Number.isInteger(value) && value >= 1 && value <= 3;
+
+        return [levelId, validCrowns ? value : 1];
+      }),
+    );
+
     return {
       ...defaultProgress,
       ...savedProgress,
+      unlocked,
+      completed,
+      crowns,
       settings: {
         ...defaultProgress.settings,
         ...savedProgress.settings,
@@ -77,4 +110,36 @@ export function resetProgress() {
   } catch {
     // Un fallo al borrar el progreso no interrumpe el juego.
   }
+}
+
+/**
+ * Registra una victoria y conserva el mejor resultado.
+ *
+ * @param {string} levelId Nivel superado.
+ * @param {string | null} nextLevelId Siguiente nivel.
+ * @param {number} earnedCrowns Coronas obtenidas.
+ * @returns {Progress}
+ */
+export function recordLevelVictory(levelId, nextLevelId, earnedCrowns) {
+  const progress = loadProgress();
+
+  if (!Number.isInteger(earnedCrowns) || earnedCrowns < 1 || earnedCrowns > 3) {
+    return progress;
+  }
+
+  const previousCrowns = progress.crowns[levelId] ?? 0;
+
+  progress.crowns[levelId] = Math.max(previousCrowns, earnedCrowns);
+
+  if (!progress.completed.includes(levelId)) {
+    progress.completed.push(levelId);
+  }
+
+  if (nextLevelId !== null && !progress.unlocked.includes(nextLevelId)) {
+    progress.unlocked.push(nextLevelId);
+  }
+
+  saveProgress(progress);
+
+  return progress;
 }

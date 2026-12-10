@@ -1,0 +1,52 @@
+/* Grupo reutilizable de coronas. */
+.crowns {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e1);
+  vertical-align: middle;
+}
+
+/* Tamaño de las coronas en las tarjetas. */
+.small {
+  font-size: var(--t-h1);
+}
+
+/* Tamaño de las coronas en el modal. */
+.large {
+  font-size: var(--t-titulo);
+}
+
+/* Forma común para todas las coronas. */
+.crown {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  stroke: var(--texto-oscuro);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+/* Corona obtenida. */
+.earned {
+  fill: var(--amarillo);
+}
+
+/* Corona pendiente. */
+.empty {
+  fill: none;
+}
+
+/* Corona pendiente dentro del modal blanco. */
+.large .empty {
+  fill: var(--pista-barra);
+}
+
+/* Contenedor de las coronas en el resultado. */
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e1);
+}

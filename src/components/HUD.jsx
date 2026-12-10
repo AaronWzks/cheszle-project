@@ -156,15 +156,9 @@ export default function HUD(props) {
       </header>
 
       <main className={`pantalla ${styles.content}`}>
-        <section
-          className={styles.information}
-          aria-label="Información de la partida"
-        >
+        <section className={styles.information} aria-label="Información de la partida">
           <p className="objetivo">
-            <span
-              className={`objetivo__icono ${styles.icon}`}
-              aria-hidden="true"
-            >
+            <span className={`objetivo__icono ${styles.icon}`} aria-hidden="true">
               ★
             </span>
 
@@ -173,16 +167,10 @@ export default function HUD(props) {
             </span>
           </p>
 
-          <div
-            className={styles.details}
-            aria-live="polite"
-            aria-atomic="true"
-          >
+          <div className={styles.details} aria-live="polite" aria-atomic="true">
             <p className={turnClass}>{turnText}</p>
 
-            <p className={styles.movements}>
-              Movimientos restantes: {remainingMoves}
-            </p>
+            <p className={styles.movements}>Movimientos restantes: {remainingMoves}</p>
           </div>
 
           {playerInCheck && (

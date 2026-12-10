@@ -34,11 +34,7 @@ describe('Modal', function () {
     const onClose = vi.fn();
 
     render(
-      <Modal
-        title="Resultado de prueba"
-        text="Mensaje del resultado."
-        onClose={onClose}
-      >
+      <Modal title="Resultado de prueba" text="Mensaje del resultado." onClose={onClose}>
         <button type="button">Aceptar</button>
       </Modal>,
     );
@@ -47,9 +43,7 @@ describe('Modal', function () {
       name: 'Resultado de prueba',
     });
 
-    const description = document.getElementById(
-      dialog.getAttribute('aria-describedby'),
-    );
+    const description = document.getElementById(dialog.getAttribute('aria-describedby'));
 
     expect(dialog.open).toBe(true);
     expect(description.textContent).toBe('Mensaje del resultado.');
@@ -60,9 +54,7 @@ describe('Modal', function () {
   it('comunica cancel al propietario e impide el cierre nativo automático', function () {
     const onClose = vi.fn();
 
-    render(
-      <Modal title="Resultado" text="Mensaje." onClose={onClose} />,
-    );
+    render(<Modal title="Resultado" text="Mensaje." onClose={onClose} />);
 
     const dialog = screen.getByRole('dialog', { name: 'Resultado' });
     const event = new Event('cancel', { cancelable: true });
@@ -74,9 +66,7 @@ describe('Modal', function () {
   });
 
   it('cierra el diálogo al desmontar el componente', function () {
-    const view = render(
-      <Modal title="Resultado" text="Mensaje." onClose={vi.fn()} />,
-    );
+    const view = render(<Modal title="Resultado" text="Mensaje." onClose={vi.fn()} />);
 
     const dialog = screen.getByRole('dialog', { name: 'Resultado' });
 

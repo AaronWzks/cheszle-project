@@ -81,7 +81,7 @@ describe.each(levels)('nivel $id', (level) => {
     }
   });
 
-  // Test 4 · Test que resuelve un fallo del juego mediante el cual, algunos niveles  
+  // Test 4 · Test que resuelve un fallo del juego mediante el cual, algunos niveles
   // comenzaban con el rey en jaque.
   it('ningún rey empieza en jaque', () => {
     const state = createGame(level.id);
