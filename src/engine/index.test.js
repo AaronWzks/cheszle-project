@@ -151,11 +151,23 @@ describe('checkStatus con objetivos y reglas reales', function () {
     expect(checkStatus(state)).toBe('playing');
   });
 
-  it('permite alcanzar exactamente maxMoves', function () {
+    // Con el contador a 0 y sin cumplir el objetivo, la partida termina en derrota.
+  it('pierde al llegar exactamente a maxMoves sin cumplir el objetivo', function () {
     const state = createMockState();
     state.moveCount = state.maxMoves;
 
-    expect(checkStatus(state)).toBe('playing');
+    expect(checkStatus(state)).toBe('lost');
+  });
+
+  // Si la última jugada permitida cumple el objetivo, se gana igualmente.
+  // (target {x:4, y:0} es la casilla donde ya está el rey blanco en el estado de prueba)
+  it('gana si cumple el objetivo justo con la última jugada permitida', function () {
+    const state = createMockState();
+    state.objective.target = { x: 4, y: 0 };
+    state.moveCount = state.maxMoves;
+    state.turn = 'black';
+
+    expect(checkStatus(state)).toBe('won');
   });
 
   it('pierde al superar maxMoves, independientemente del turno', function () {

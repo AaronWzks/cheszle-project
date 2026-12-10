@@ -50,7 +50,8 @@ function getDefeatReason(state) {
     return 'Has dejado a las negras sin movimientos, pero sin jaque mate.';
   }
 
-  if (state.moveCount > state.maxMoves) {
+   // Motivo de la derrota cuando se han gastado todas las jugadas.
+  if (state.moveCount >= state.maxMoves) {
     return 'Has superado el límite de jugadas.';
   }
 

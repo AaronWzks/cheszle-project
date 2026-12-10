@@ -64,7 +64,8 @@ export function outcome(state) {
   // también hacen perder al jugador, pero solo en los niveles checkmate.
   const noMovesEndsGame = state.turn === 'white' || state.objective.type === 'checkmate';
   if (noMovesEndsGame && !hasAnyLegalMove(state, state.turn)) return 'lost';
-  if (state.moveCount > state.maxMoves) return 'lost';
+   // Igual que en checkStatus: sin jugadas restantes, el jugador pierde.
+  if (state.moveCount >= state.maxMoves) return 'lost';
   return 'playing';
 }
 
