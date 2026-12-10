@@ -30,13 +30,13 @@ export default function Piece({ type, color, offset = null }) {
   const clase = offset !== null ? styles.moving : styles.piece; //si vale null la pieza no se acaba de mover
   const estilo = offset !== null ? { '--dx': offset.dx, '--dy': offset.dy } : undefined; //null es el valor por defecto si nadie lo pasa
 
-return (
+  return (
     <img
-      className={`pieza ${clase}`}   //Pone dos clases a la imagen, el global pieza (estilos.css), y la de animacion
+      className={`pieza ${clase}`} //Pone dos clases a la imagen, el global pieza (estilos.css), y la de animacion
       src={src}
       alt={nombre}
       draggable={false}
-      style={estilo} //pega las variables --dx y --dy en la imagen, y el CSS las lee con var(--dx).             
+      style={estilo} //pega las variables --dx y --dy en la imagen, y el CSS las lee con var(--dx).
     />
-  );  
+  );
 }

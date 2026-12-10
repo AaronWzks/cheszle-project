@@ -137,7 +137,10 @@ export function checkStatus(state) {
     return 'lost';
   }
 
-  if (state.moveCount > state.maxMoves) {
+  // Si ya has gastado todas tus jugadas (moveCount llega a maxMoves)
+  // y no has cumplido el objetivo (eso se comprobó arriba), pierdes.
+  // ">=" significa "mayor o igual que".
+  if (state.moveCount >= state.maxMoves) {
     return 'lost';
   }
   return 'playing';

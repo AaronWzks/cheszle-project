@@ -88,7 +88,6 @@ describe('gameReducer', () => {
     expect(gameReducer(moved, { type: 'START', levelId: DEFAULT_LEVEL_ID }).lastMove).toBe(null);
   });
 
-
   it('no modifica el estado que recibe', () => {
     const previous = createInitialState();
     const snapshot = structuredClone(previous);

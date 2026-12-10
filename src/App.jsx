@@ -15,7 +15,7 @@ export default function App() {
       document.body.classList.remove('sin-animaciones');
     };
   }, []);
-  
+
   return (
     <BrowserRouter>
       <Routes>

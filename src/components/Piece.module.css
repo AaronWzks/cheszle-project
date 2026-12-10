@@ -15,13 +15,23 @@
 /*define esa animación: empieza (from) al 60 % de tamaño y transparente (opacity: 0)*/
 /*y termina (to) a tamaño normal y opaca.*/
 @keyframes appear {
-  from { transform: scale(0.6); opacity: 0; }
-  to   { transform: scale(1);   opacity: 1; }
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 /*desplaza la imagen sin moverla de verdad: */
 @keyframes slide {
-  from { transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); }
-  to   { transform: translate(0, 0); }
+  from {
+    transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%));
+  }
+  to {
+    transform: translate(0, 0);
+  }
 }
 
 /* Paso 4: quien pide menos movimiento no ve animaciones. */

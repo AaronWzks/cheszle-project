@@ -112,3 +112,11 @@
 .tarjeta :global(.tarjeta__texto) {
   color: inherit;
 }
+
+/* Mejor puntuación obtenida en el nivel. */
+.coronasNivel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: auto;
+}

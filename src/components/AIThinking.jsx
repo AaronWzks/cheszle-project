@@ -28,7 +28,7 @@ export default function AIThinking({ visible, error = null }) {
         <>
           {/* El spinner es solo decorativo: el lector de pantalla lee el texto. */}
           <span className={styles.spinner} aria-hidden="true" />
-          <span>La IA está pensando...</span>
+          <span>Chester está pensando...</span>
         </>
       )}
 
