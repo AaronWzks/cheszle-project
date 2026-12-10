@@ -6,7 +6,7 @@
  * termina minimax (2.B2). Cuando minimax esté listo, getAIMove deja de usarla.
  */
 
-import { getAllLegalMoves } from '../rules.js'; 
+import { getAllLegalMoves } from '../rules.js';
 
 /**
  * Devuelve una jugada legal de las negras elegida al azar.

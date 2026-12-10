@@ -26,9 +26,9 @@ export default function Board({ onSquareClick, disabled = false }) {
   const settings = loadProgress().settings;
 
   //Saca la ultima jugada del estado
-  //?? null significa "si no existe, usa null". 
+  //?? null significa "si no existe, usa null".
   // Es una protección por si algún test crea un estado sin ese campo.
-  const lastMove = state.lastMove ?? null; 
+  const lastMove = state.lastMove ?? null;
 
   // 4.B1: qué reyes están en jaque, para pintar su casilla de rojo.
   const inCheck = {
@@ -71,7 +71,7 @@ export default function Board({ onSquareClick, disabled = false }) {
   }
 
   return (
-      <div
+    <div
       ref={boardRef}
       onKeyDown={handleKeyDown}
       onFocus={handleFocus}
@@ -86,7 +86,8 @@ export default function Board({ onSquareClick, disabled = false }) {
     >
       {state.board.map((fila, y) =>
         fila.map((piece, x) => {
-          const isHighlighted =  settings.hints && state.highlights.some((pos) => pos.x === x && pos.y === y);
+          const isHighlighted =
+            settings.hints && state.highlights.some((pos) => pos.x === x && pos.y === y);
 
           const isSelected =
             state.selected !== null && state.selected.x === x && state.selected.y === y;
@@ -117,8 +118,8 @@ export default function Board({ onSquareClick, disabled = false }) {
               isTarget={isTarget}
               isObstacle={isBlocked(state.obstacles, { x, y })}
               isCheck={piece !== null && piece.type === 'king' && inCheck[piece.color]}
-              isLastMove={isLastFrom || isLastTo}   //es true si la casilla es el origen o (||) el destino. La usaremos para pintarlas de amarillo suave.                
-              moveFrom={isLastTo ? lastMove.from : null}  //solo tiene valor en la casilla de destino: le dice de qué casilla viene la pieza. En las demás casillas vale null.      
+              isLastMove={isLastFrom || isLastTo} //es true si la casilla es el origen o (||) el destino. La usaremos para pintarlas de amarillo suave.
+              moveFrom={isLastTo ? lastMove.from : null} //solo tiene valor en la casilla de destino: le dice de qué casilla viene la pieza. En las demás casillas vale null.
               onClick={() => onSquareClick({ x, y })}
             />
           );

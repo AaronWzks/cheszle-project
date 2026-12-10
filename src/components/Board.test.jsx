@@ -91,9 +91,9 @@ describe('Board · obstáculos (3.B3)', function () {
     const muro = casillas[4 * 8 + 3];
 
     expect(casillas.filter((casilla) => /obstacle/.test(casilla.className))).toEqual([muro]);
-    expect(
-      casillas.filter((casilla) => casilla.getAttribute('aria-disabled') === 'true'),
-    ).toEqual([muro]);
+    expect(casillas.filter((casilla) => casilla.getAttribute('aria-disabled') === 'true')).toEqual([
+      muro,
+    ]);
     expect(muro.getAttribute('aria-label')).toBe('d4, obstáculo');
 
     fireEvent.click(muro);

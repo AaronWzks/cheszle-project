@@ -71,12 +71,8 @@
 
 /* origen y destino de la última jugada: capa amarilla suave encima del color. */
 .lastMove {
-  background-image: linear-gradient(
-    rgb(242 182 60 / 0.45),
-    rgb(242 182 60 / 0.45)
-  );
+  background-image: linear-gradient(rgb(242 182 60 / 0.45), rgb(242 182 60 / 0.45));
 }
-
 
 /* 3.B3: muro de ladrillos que llena toda la casilla, para no confundirlo con una pieza.
    El color de fondo solo se ve si la imagen no carga. */

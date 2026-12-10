@@ -1,4 +1,4 @@
-import {describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Game from './Game';
@@ -127,32 +127,33 @@ describe('Game: progreso y acceso a niveles', function () {
     expect(loadProgress()).toEqual({
       unlocked: ['easy-1', 'already-open', next.id],
       completed: ['already-completed', 'easy-1'],
+      crowns: {
+        'already-completed': 1,
+        'easy-1': 3,
+      },
       settings: { sound: false, hints: false, animations: true },
     });
   });
 
-  it.each(['playing', 'lost'])(
-    'no guarda progreso cuando la partida está %s',
-    function (status) {
-      const initial = createMockState();
-      initial.status = status;
+  it.each(['playing', 'lost'])('no guarda progreso cuando la partida está %s', function (status) {
+    const initial = createMockState();
+    initial.status = status;
 
-      if (status === 'lost') {
-        initial.moveCount = initial.maxMoves + 1;
-      }
+    if (status === 'lost') {
+      initial.moveCount = initial.maxMoves + 1;
+    }
 
-      const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
 
-      try {
-        renderGame(initial);
+    try {
+      renderGame(initial);
 
-        expect(setItem).not.toHaveBeenCalled();
-        expect(loadProgress().completed).toEqual([]);
-      } finally {
-        setItem.mockRestore();
-      }
-    },
-  );
+      expect(setItem).not.toHaveBeenCalled();
+      expect(loadProgress().completed).toEqual([]);
+    } finally {
+      setItem.mockRestore();
+    }
+  });
 
   it('remontar una victoria lee lo guardado y no duplica niveles', function () {
     const next = addNextLevel();
@@ -169,6 +170,10 @@ describe('Game: progreso y acceso a niveles', function () {
     expect(loadProgress()).toEqual({
       unlocked: ['easy-1', next.id],
       completed: ['easy-1', 'completed-between-visits'],
+      crowns: {
+        'easy-1': 3,
+        'completed-between-visits': 1,
+      },
       settings: { sound: false, hints: true, animations: true },
     });
   });

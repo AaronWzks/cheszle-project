@@ -360,48 +360,46 @@ describe('obstáculos', () => {
 
 // Bug: el rey se podía capturar
 describe('el rey nunca se captura', () => {
-it('getLegalMoves no incluye la casilla del rey enemigo aunque esté atacado', () => {
-// Rey negro en (0, 7) atacado por la torre blanca de (6, 7) y le toca a las blancas.
-const state = {
-...stateWith([
-[4, 0, W('king')],
-[6, 7, W('rook')],
-[0, 7, B('king')],
-]),
-objective: { type: 'reachSquare', target: { x: 4, y: 7 } },
-};
-const moves = getLegalMoves(state, { x: 6, y: 7 });
-expect(moves).not.toContainEqual({ x: 0, y: 7 }); // la casilla del rey
-expect(moves).toContainEqual({ x: 1, y: 7 }); // las demás siguen ahí
-});
-it('reachSquare: tras dar mate, las negras pasan y las blancas NO pueden comerse al rey', () => {
-const start = {
-...stateWith([
-[4, 0, W('king')],
-[7, 6, W('rook')],
-[6, 5, W('rook')],
-[0, 7, B('king')],
-]),
-objective: { type: 'reachSquare', target: { x: 4, y: 7 } },
-};
-// 1) Torre de (6, 5) a (6, 7): mate. Las negras no tienen jugadas y pasan.
-const afterMate = applyMove(start, { from: { x: 6, y: 5 }, to: { x: 6, y: 7 } });
-expect(afterMate.turn).toBe('white');
-expect(isInCheck(afterMate.board, 'black')).toBe(true);
-// 2) Intentar comerse al rey: applyMove debe devolver el MISMO estado.
-const capture = applyMove(afterMate, { from: { x: 6, y: 7 }, to: { x: 0, y: 7 } });
-expect(capture).toBe(afterMate);
-});
+  it('getLegalMoves no incluye la casilla del rey enemigo aunque esté atacado', () => {
+    // Rey negro en (0, 7) atacado por la torre blanca de (6, 7) y le toca a las blancas.
+    const state = {
+      ...stateWith([
+        [4, 0, W('king')],
+        [6, 7, W('rook')],
+        [0, 7, B('king')],
+      ]),
+      objective: { type: 'reachSquare', target: { x: 4, y: 7 } },
+    };
+    const moves = getLegalMoves(state, { x: 6, y: 7 });
+    expect(moves).not.toContainEqual({ x: 0, y: 7 }); // la casilla del rey
+    expect(moves).toContainEqual({ x: 1, y: 7 }); // las demás siguen ahí
+  });
+  it('reachSquare: tras dar mate, las negras pasan y las blancas NO pueden comerse al rey', () => {
+    const start = {
+      ...stateWith([
+        [4, 0, W('king')],
+        [7, 6, W('rook')],
+        [6, 5, W('rook')],
+        [0, 7, B('king')],
+      ]),
+      objective: { type: 'reachSquare', target: { x: 4, y: 7 } },
+    };
+    // 1) Torre de (6, 5) a (6, 7): mate. Las negras no tienen jugadas y pasan.
+    const afterMate = applyMove(start, { from: { x: 6, y: 5 }, to: { x: 6, y: 7 } });
+    expect(afterMate.turn).toBe('white');
+    expect(isInCheck(afterMate.board, 'black')).toBe(true);
+    // 2) Intentar comerse al rey: applyMove debe devolver el MISMO estado.
+    const capture = applyMove(afterMate, { from: { x: 6, y: 7 }, to: { x: 0, y: 7 } });
+    expect(capture).toBe(afterMate);
+  });
 });
 
-// 4.A2 - Correccion de bug: una casilla vacía delante del peón puede 
-// considerarse atacada incorrectamente, mientras que una casilla diagonal 
+// 4.A2 - Correccion de bug: una casilla vacía delante del peón puede
+// considerarse atacada incorrectamente, mientras que una casilla diagonal
 // vacía no se considera atacada.
 describe('Regresión: ataques del peón', () => {
   it('el peón blanco ataca en diagonal aunque la casilla esté vacía', () => {
-    const { board } = stateWith([
-      [3, 3, W('pawn')],
-    ]);
+    const { board } = stateWith([[3, 3, W('pawn')]]);
 
     expect(isAttacked(board, { x: 2, y: 4 }, 'white')).toBe(true);
     expect(isAttacked(board, { x: 4, y: 4 }, 'white')).toBe(true);
@@ -409,9 +407,7 @@ describe('Regresión: ataques del peón', () => {
   });
 
   it('el peón negro ataca en diagonal aunque la casilla esté vacía', () => {
-    const { board } = stateWith([
-      [3, 3, B('pawn')],
-    ]);
+    const { board } = stateWith([[3, 3, B('pawn')]]);
 
     expect(isAttacked(board, { x: 2, y: 2 }, 'black')).toBe(true);
     expect(isAttacked(board, { x: 4, y: 2 }, 'black')).toBe(true);

@@ -9,7 +9,10 @@ import { getAIMove, isCheckmate, hasAnyLegalMove, leavesKingInCheck } from '../e
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Modal from '../components/Modal';
 import levels from '../engine/levels.json';
-import { loadProgress, saveProgress } from '../services/storage';
+import { loadProgress, recordLevelVictory } from '../services/storage';
+import { calculateCrowns } from '../engine/crowns';
+import Crowns from '../components/Crowns';
+import crownStyles from '../components/Crowns.module.css';
 import { playMoveSound } from '../services/sound';
 
 const samePos = (a, b) => a !== null && a.x === b.x && a.y === b.y;
@@ -66,6 +69,9 @@ function GameResult() {
   const [isOpen, setIsOpen] = useState(true);
 
   const nextLevelId = getNextLevelId(state.levelId);
+  const earnedCrowns = calculateCrowns(state.maxMoves, state.moveCount, state.status);
+
+  const remainingMoves = Math.max(0, state.maxMoves - state.moveCount);
   let title;
   let text;
 
@@ -104,6 +110,15 @@ function GameResult() {
 
       {isOpen && (
         <Modal title={title} text={text} onClose={handleClose}>
+          {state.status === 'won' && (
+            <div className={crownStyles.result}>
+              <Crowns count={earnedCrowns} size="large" />
+
+              <p className="modal__texto">Has conseguido {earnedCrowns} de 3 coronas.</p>
+
+              <p className="modal__texto">Movimientos restantes: {remainingMoves}</p>
+            </div>
+          )}
           <div className="resultado__acciones">
             {state.status === 'won' && (
               <button
@@ -116,11 +131,17 @@ function GameResult() {
               </button>
             )}
 
-            {state.status === 'lost' && (
-              <button type="button" className="btn btn--principal" onClick={handleRetry}>
-                Reintentar
-              </button>
-            )}
+            <button
+              type="button"
+              className={
+                state.status === 'won'
+                  ? 'btn btn--secundario btn--secundario-claro'
+                  : 'btn btn--principal'
+              }
+              onClick={handleRetry}
+            >
+              {state.status === 'won' ? 'Volver a jugar' : 'Reintentar'}
+            </button>
 
             <button
               type="button"
@@ -178,28 +199,20 @@ export default function Game() {
     [id, canPlay, dispatch],
   );
 
-  // Guarda la victoria y desbloquea el siguiente nivel sin duplicados.
+  // Guarda la victoria, las coronas y desbloquea el siguiente nivel.
   useEffect(
     function () {
       if (!canPlay || !isCurrentLevel || state.status !== 'won') {
         return;
       }
 
-      const savedProgress = loadProgress();
-
-      if (!savedProgress.completed.includes(state.levelId)) {
-        savedProgress.completed.push(state.levelId);
-      }
+      const earnedCrowns = calculateCrowns(state.maxMoves, state.moveCount, state.status);
 
       const nextLevelId = getNextLevelId(state.levelId);
 
-      if (nextLevelId !== null && !savedProgress.unlocked.includes(nextLevelId)) {
-        savedProgress.unlocked.push(nextLevelId);
-      }
-
-      saveProgress(savedProgress);
+      recordLevelVictory(state.levelId, nextLevelId, earnedCrowns);
     },
-    [canPlay, isCurrentLevel, state.status, state.levelId],
+    [canPlay, isCurrentLevel, state.status, state.levelId, state.maxMoves, state.moveCount],
   );
 
   // 2.C3 + 2.C4: la dificultad de la IA es la del nivel que se está jugando

@@ -48,11 +48,7 @@ afterEach(function () {
 function GameProbe() {
   const game = useGame();
 
-  return (
-    <output data-testid="game-state">
-      {JSON.stringify(game.state)}
-    </output>
-  );
+  return <output data-testid="game-state">{JSON.stringify(game.state)}</output>;
 }
 
 function renderSettings(initial = createMockState()) {
@@ -71,6 +67,9 @@ function saveExistingProgress() {
 
   progress.unlocked = ['easy-1', 'easy-test-2'];
   progress.completed = ['easy-1'];
+  progress.crowns = {
+    'easy-1': 3,
+  };
   progress.settings = {
     sound: false,
     hints: false,
@@ -121,6 +120,9 @@ describe('Settings', function () {
     const progress = loadProgress();
     progress.unlocked = ['easy-1', 'easy-test-2'];
     progress.completed = ['easy-1'];
+    progress.crowns = {
+      'easy-1': 3,
+    };
     saveProgress(progress);
 
     renderSettings();
@@ -149,6 +151,7 @@ describe('Settings', function () {
 
       expect(saved.unlocked).toEqual(progress.unlocked);
       expect(saved.completed).toEqual(progress.completed);
+      expect(saved.crowns).toEqual(progress.crowns);
     }
   });
 
@@ -268,6 +271,7 @@ describe('Settings', function () {
     expect(loadProgress()).toEqual({
       unlocked: [DEFAULT_LEVEL_ID],
       completed: [],
+      crowns: {},
       settings: {
         sound: true,
         hints: true,
