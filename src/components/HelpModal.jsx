@@ -45,7 +45,7 @@ export default function HelpModal({ onClose }) {
   return (
     <Modal
       title="Cómo jugar"
-      text="Cada nivel es una partida corta contra la IA. Tú juegas con las blancas."
+      text="Cada nivel es una partida corta contra Chester (IA). Tú juegas con las blancas."
       onClose={onClose}
     >
       <div className={styles.ayuda}>

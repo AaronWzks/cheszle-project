@@ -121,7 +121,7 @@ describe('Game: IA de prueba (2.C1)', () => {
   });
 });
 
-describe('Game: indicador «IA pensando...» (2.C3)', () => {
+describe('Game: indicador «Chester pensando...» (2.C3)', () => {
   const indicator = () => screen.getByRole('status');
 
   it('al empezar no se ve el indicador', () => {
@@ -133,7 +133,7 @@ describe('Game: indicador «IA pensando...» (2.C3)', () => {
     renderGame();
     click(4, 0);
     click(4, 1); // jugada de las blancas
-    expect(indicator().textContent).toBe('La IA está pensando...');
+    expect(indicator().textContent).toBe('Chester está pensando...');
 
     await waitFor(() => expect(pieceIn(0, 5)).toBeNull()); // la IA ya movió
     expect(indicator().textContent).toBe('');

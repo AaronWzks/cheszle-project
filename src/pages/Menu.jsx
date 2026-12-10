@@ -74,7 +74,7 @@ export default function Menu() {
         <h1 className={styles.marca}>
           <img src={cheszleLogo} alt="Cheszle" className={styles.logotipo} />
         </h1>
-        <p className="inicio__subtitulo">Supera los niveles y vence a la IA</p>
+        <p className="inicio__subtitulo">Supera los niveles y vence Chester</p>
 
         {/* <nav> agrupa los enlaces principales de la pantalla */}
         <nav className="menu" aria-label="Menú principal">
