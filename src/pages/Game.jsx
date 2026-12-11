@@ -13,6 +13,7 @@ import { loadProgress, recordLevelVictory } from '../services/storage';
 import { calculateCrowns } from '../engine/crowns';
 import Crowns from '../components/Crowns';
 import Confetti from '../components/Confetti';
+import Trophy from '../components/Trophy';
 import crownStyles from '../components/Crowns.module.css';
 import { playMoveSound } from '../services/sound';
 
@@ -71,6 +72,8 @@ function GameResult() {
   const [isOpen, setIsOpen] = useState(true);
 
   const nextLevelId = getNextLevelId(state.levelId);
+  const currentLevel = levels.find((level) => level.id === state.levelId);
+  const difficulty = currentLevel ? currentLevel.difficulty : 'easy';
   const earnedCrowns = calculateCrowns(state.maxMoves, state.moveCount, state.status);
 
   const remainingMoves = Math.max(0, state.maxMoves - state.moveCount);
@@ -116,6 +119,8 @@ function GameResult() {
           {state.status === 'won' && <Confetti />}
           {state.status === 'won' && (
             <div className={crownStyles.result}>
+              <Trophy difficulty={difficulty} />
+
               <Crowns count={earnedCrowns} size="large" />
 
               <p className="modal__texto">Has conseguido {earnedCrowns} de 3 coronas.</p>

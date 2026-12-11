@@ -469,7 +469,7 @@ describe('Game: resultado de la partida', function () {
     expect(screen.getByRole('heading', { name: 'Selección de Nivel' })).toBeTruthy();
   });
 
-  it('lanza confeti al superar el nivel, pero no al perder', function () {
+  it('lanza confeti y da un trofeo al superar el nivel, pero no al perder', function () {
     for (const status of ['won', 'lost']) {
       const initial = createMockState();
       initial.status = status;
@@ -485,8 +485,10 @@ describe('Game: resultado de la partida', function () {
 
       if (status === 'won') {
         expect(within(dialog).getByTestId('confetti')).toBeTruthy();
+        expect(within(dialog).getByRole('img', { name: /^Trofeo/ })).toBeTruthy();
       } else {
         expect(within(dialog).queryByTestId('confetti')).toBeNull();
+        expect(within(dialog).queryByRole('img', { name: /^Trofeo/ })).toBeNull();
       }
 
       view.unmount();
