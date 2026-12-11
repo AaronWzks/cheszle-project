@@ -13,7 +13,7 @@ import { loadProgress, recordLevelVictory } from '../services/storage';
 import { calculateCrowns } from '../engine/crowns';
 import Crowns from '../components/Crowns';
 import Confetti from '../components/Confetti';
-import Trophy from '../components/Trophy';
+import TrophyCelebration from '../components/TrophyCelebration';
 import crownStyles from '../components/Crowns.module.css';
 import { playMoveSound } from '../services/sound';
 
@@ -117,10 +117,9 @@ function GameResult() {
         <Modal title={title} text={text} onClose={handleClose}>
           {/* Celebración al superar el nivel (solo decorativa). */}
           {state.status === 'won' && <Confetti />}
+          {state.status === 'won' && <TrophyCelebration difficulty={difficulty} />}
           {state.status === 'won' && (
             <div className={crownStyles.result}>
-              <Trophy difficulty={difficulty} />
-
               <Crowns count={earnedCrowns} size="large" />
 
               <p className="modal__texto">Has conseguido {earnedCrowns} de 3 coronas.</p>

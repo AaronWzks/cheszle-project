@@ -1,55 +1,31 @@
-/* Trofeo de la ventana de victoria. */
+/* Dibujo del trofeo; el tamaño lo pone quien lo usa. */
 .trophy {
   display: block;
   width: 96px;
   height: 96px;
-  margin: 0 auto;
-  --trofeo-borde: var(--texto-oscuro);
+  overflow: visible;
 }
 
 .metal {
-  fill: var(--trofeo-color);
-  stroke: var(--trofeo-borde);
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linejoin: round;
 }
 
 .handle {
-  stroke: var(--trofeo-borde);
-  stroke-width: 3;
+  fill: none;
+  stroke-width: 3.5;
   stroke-linecap: round;
+}
+
+.star {
+  fill: #fff;
+  opacity: 0.85;
 }
 
 .shine {
+  fill: none;
   stroke: #fff;
-  stroke-width: 3;
+  stroke-width: 2.5;
   stroke-linecap: round;
-  opacity: 0.7;
-}
-
-/* Un metal por dificultad. */
-.bronze {
-  --trofeo-color: #cd7f32;
-}
-
-.silver {
-  --trofeo-color: #c0c8d0;
-}
-
-.gold {
-  --trofeo-color: var(--amarillo);
-}
-
-/* Aparece «saltando» justo después de abrirse la ventana (200 ms). */
-@media (prefers-reduced-motion: no-preference) {
-  .trophy {
-    animation: pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms backwards;
-  }
-}
-
-@keyframes pop {
-  from {
-    transform: scale(0) rotate(-15deg);
-    opacity: 0;
-  }
+  opacity: 0.75;
 }
