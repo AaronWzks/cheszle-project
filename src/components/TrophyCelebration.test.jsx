@@ -11,7 +11,9 @@ describe('TrophyCelebration', function () {
   it('muestra el trofeo y el metal de la dificultad', function () {
     render(<TrophyCelebration difficulty="hard" />);
 
-    expect(screen.getByRole('img', { name: 'Trofeo de oro: nivel difícil superado' })).toBeTruthy();
+    expect(
+      screen.getByRole('img', { name: 'Trofeo de oro: niveles difíciles completados' }),
+    ).toBeTruthy();
     expect(screen.getByText('¡Trofeo de oro!')).toBeTruthy();
   });
 

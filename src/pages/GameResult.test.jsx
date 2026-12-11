@@ -469,7 +469,7 @@ describe('Game: resultado de la partida', function () {
     expect(screen.getByRole('heading', { name: 'Selección de Nivel' })).toBeTruthy();
   });
 
-  it('lanza confeti y da un trofeo al superar el nivel, pero no al perder', function () {
+  it('lanza confeti al superar el nivel, pero no al perder', function () {
     for (const status of ['won', 'lost']) {
       const initial = createMockState();
       initial.status = status;
@@ -485,7 +485,6 @@ describe('Game: resultado de la partida', function () {
 
       if (status === 'won') {
         expect(within(dialog).getByTestId('confetti')).toBeTruthy();
-        expect(within(dialog).getByRole('img', { name: /^Trofeo/ })).toBeTruthy();
       } else {
         expect(within(dialog).queryByTestId('confetti')).toBeNull();
         expect(within(dialog).queryByRole('img', { name: /^Trofeo/ })).toBeNull();
@@ -493,6 +492,35 @@ describe('Game: resultado de la partida', function () {
 
       view.unmount();
     }
+  });
+
+  it('da el trofeo al superar el último nivel de un grupo de dificultad', function () {
+    // En estas pruebas easy-1 es el único nivel, así que es el último del grupo fácil.
+    const initial = createMockState();
+    initial.objective.target = { x: 4, y: 0 };
+    initial.status = 'won';
+
+    renderGame(initial);
+
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('img', { name: 'Trofeo de bronce: niveles fáciles completados' }),
+    ).toBeTruthy();
+  });
+
+  it('no da el trofeo si quedan niveles en el mismo grupo', function () {
+    // Con easy-2 en el catálogo, easy-1 deja de ser el último nivel fácil.
+    levels.push(ALL_LEVELS.find((level) => level.id === 'easy-2'));
+
+    const initial = createMockState();
+    initial.objective.target = { x: 4, y: 0 };
+    initial.status = 'won';
+
+    renderGame(initial);
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByTestId('confetti')).toBeTruthy();
+    expect(within(dialog).queryByRole('img', { name: /^Trofeo/ })).toBeNull();
   });
 
   it('no pide jugadas a la IA al cargar una partida ya terminada', async function () {

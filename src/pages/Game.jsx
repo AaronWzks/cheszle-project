@@ -14,6 +14,7 @@ import { calculateCrowns } from '../engine/crowns';
 import Crowns from '../components/Crowns';
 import Confetti from '../components/Confetti';
 import TrophyCelebration from '../components/TrophyCelebration';
+import { isLastLevelOfGroup } from '../components/trophies';
 import crownStyles from '../components/Crowns.module.css';
 import { playMoveSound } from '../services/sound';
 
@@ -74,6 +75,8 @@ function GameResult() {
   const nextLevelId = getNextLevelId(state.levelId);
   const currentLevel = levels.find((level) => level.id === state.levelId);
   const difficulty = currentLevel ? currentLevel.difficulty : 'easy';
+  // El trofeo solo se gana al superar el último nivel de un grupo de dificultad.
+  const earnsTrophy = state.status === 'won' && isLastLevelOfGroup(levels, state.levelId);
   const earnedCrowns = calculateCrowns(state.maxMoves, state.moveCount, state.status);
 
   const remainingMoves = Math.max(0, state.maxMoves - state.moveCount);
@@ -117,7 +120,7 @@ function GameResult() {
         <Modal title={title} text={text} onClose={handleClose}>
           {/* Celebración al superar el nivel (solo decorativa). */}
           {state.status === 'won' && <Confetti />}
-          {state.status === 'won' && <TrophyCelebration difficulty={difficulty} />}
+          {earnsTrophy && <TrophyCelebration difficulty={difficulty} />}
           {state.status === 'won' && (
             <div className={crownStyles.result}>
               <Crowns count={earnedCrowns} size="large" />

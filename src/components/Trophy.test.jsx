@@ -4,9 +4,9 @@ import Trophy from './Trophy';
 
 describe('Trophy', function () {
   it.each([
-    ['easy', 'Trofeo de bronce: nivel fácil superado'],
-    ['medium', 'Trofeo de plata: nivel medio superado'],
-    ['hard', 'Trofeo de oro: nivel difícil superado'],
+    ['easy', 'Trofeo de bronce: niveles fáciles completados'],
+    ['medium', 'Trofeo de plata: niveles medios completados'],
+    ['hard', 'Trofeo de oro: niveles difíciles completados'],
   ])('muestra el trofeo de la dificultad %s', function (difficulty, label) {
     render(<Trophy difficulty={difficulty} />);
 
