@@ -1,0 +1,31 @@
+/* Dibujo del trofeo; el tamaño lo pone quien lo usa. */
+.trophy {
+  display: block;
+  width: 96px;
+  height: 96px;
+  overflow: visible;
+}
+
+.metal {
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.handle {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.star {
+  fill: #fff;
+  opacity: 0.85;
+}
+
+.shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
