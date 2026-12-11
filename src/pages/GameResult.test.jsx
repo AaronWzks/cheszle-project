@@ -469,6 +469,30 @@ describe('Game: resultado de la partida', function () {
     expect(screen.getByRole('heading', { name: 'Selección de Nivel' })).toBeTruthy();
   });
 
+  it('lanza confeti al superar el nivel, pero no al perder', function () {
+    for (const status of ['won', 'lost']) {
+      const initial = createMockState();
+      initial.status = status;
+
+      if (status === 'won') {
+        initial.objective.target = { x: 4, y: 0 };
+      } else {
+        initial.moveCount = initial.maxMoves + 1;
+      }
+
+      const view = renderGame(initial);
+      const dialog = screen.getByRole('dialog');
+
+      if (status === 'won') {
+        expect(within(dialog).getByTestId('confetti')).toBeTruthy();
+      } else {
+        expect(within(dialog).queryByTestId('confetti')).toBeNull();
+      }
+
+      view.unmount();
+    }
+  });
+
   it('no pide jugadas a la IA al cargar una partida ya terminada', async function () {
     const getAIMove = vi.spyOn(engine, 'getAIMove');
 

@@ -12,6 +12,7 @@ import levels from '../engine/levels.json';
 import { loadProgress, recordLevelVictory } from '../services/storage';
 import { calculateCrowns } from '../engine/crowns';
 import Crowns from '../components/Crowns';
+import Confetti from '../components/Confetti';
 import crownStyles from '../components/Crowns.module.css';
 import { playMoveSound } from '../services/sound';
 
@@ -111,6 +112,8 @@ function GameResult() {
 
       {isOpen && (
         <Modal title={title} text={text} onClose={handleClose}>
+          {/* Celebración al superar el nivel (solo decorativa). */}
+          {state.status === 'won' && <Confetti />}
           {state.status === 'won' && (
             <div className={crownStyles.result}>
               <Crowns count={earnedCrowns} size="large" />
