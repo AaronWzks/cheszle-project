@@ -1,0 +1,306 @@
+/* Capa a pantalla completa por encima de la ventana de resultado.
+   Va dentro del <dialog>, así que comparte su capa superior (top layer). */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* Oscurece la ventana de resultado mientras dura la celebración,
+   para que el trofeo destaque. */
+.overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(6, 18, 28, 0.55) 0%, rgba(6, 18, 28, 0.85) 70%);
+  opacity: 0;
+}
+
+/* Todas las piezas se colocan sobre el mismo punto central. */
+.stage {
+  position: relative;
+  display: grid;
+  /* Celda fija: las capas más grandes (rayos, halo) no la ensanchan. */
+  grid-template: 320px / 320px;
+  place-items: center;
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+}
+
+/* Rayos de luz girando detrás del trofeo.
+   Van fuera de la rejilla para que su tamaño no descoloque el centro. */
+.rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 200vmax;
+  height: 200vmax;
+  max-width: none;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--metal-claro) 55%, transparent) 0deg 8deg,
+    transparent 8deg 20deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, transparent 35%);
+  opacity: 0;
+}
+
+/* Halo de luz. */
+.glow {
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--metal-claro) 90%, transparent) 0%,
+    color-mix(in srgb, var(--metal) 45%, transparent) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+}
+
+/* Onda expansiva al aparecer. */
+.ring {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 6px solid var(--metal-claro);
+  opacity: 0;
+}
+
+.sparkles {
+  width: 0;
+  height: 0;
+}
+
+/* Destellos en forma de estrella que salen disparados hacia fuera. */
+.sparkle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  background: var(--metal-claro);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  opacity: 0;
+}
+
+.trophyWrap {
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--metal-claro) 70%, transparent));
+}
+
+.trophy {
+  width: 200px;
+  height: 200px;
+}
+
+.label {
+  align-self: end;
+  margin: 0;
+  transform: translateY(50px);
+  font-size: var(--t-titulo);
+  font-weight: 800;
+  color: var(--texto-claro);
+  /* Contorno oscuro en las cuatro direcciones y un halo del color del metal. */
+  text-shadow:
+    2px 0 0 var(--texto-oscuro),
+    -2px 0 0 var(--texto-oscuro),
+    0 2px 0 var(--texto-oscuro),
+    0 -2px 0 var(--texto-oscuro),
+    0 4px 0 var(--texto-oscuro),
+    0 0 24px var(--metal);
+  white-space: nowrap;
+}
+
+/* ---- Animaciones (2 s, tras los 200 ms de aparición de la ventana) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .overlay::before {
+    animation: dim 2s ease-out 200ms both;
+  }
+
+  .rays {
+    animation:
+      rays-fade 2s ease-out 200ms both,
+      spin 6s linear 200ms infinite;
+  }
+
+  .glow {
+    animation: glow 2s ease-out 200ms both;
+  }
+
+  .ring {
+    animation: ring 700ms ease-out 400ms both;
+  }
+
+  .sparkle {
+    animation: sparkle 900ms ease-out 450ms both;
+  }
+
+  .sparkle:nth-child(even) {
+    animation-delay: 550ms;
+  }
+
+  .trophyWrap {
+    animation: trophy 2s cubic-bezier(0.34, 1.4, 0.64, 1) 200ms both;
+  }
+
+  .label {
+    animation: label 2s ease-out 200ms both;
+  }
+}
+
+/* Sin animaciones: el trofeo se ve quieto y desaparece igualmente a los 2 s. */
+@media (prefers-reduced-motion: reduce) {
+  .rays,
+  .ring,
+  .sparkle {
+    display: none;
+  }
+
+  .overlay::before,
+  .glow {
+    opacity: 1;
+  }
+}
+
+@keyframes dim {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes rays-fade {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  20%,
+  80% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.2;
+  }
+}
+
+@keyframes glow {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  18% {
+    opacity: 1;
+    scale: 1.15;
+  }
+  30% {
+    scale: 1;
+  }
+  55% {
+    scale: 1.08;
+  }
+  80% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+@keyframes ring {
+  0% {
+    opacity: 1;
+    scale: 0.3;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes sparkle {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(20px) scale(0.2) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(190px) scale(1.1) rotate(180deg);
+  }
+}
+
+@keyframes trophy {
+  0% {
+    opacity: 0;
+    transform: translateY(-60vh) scale(0.3) rotate(-25deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1.25) rotate(8deg);
+  }
+  28% {
+    transform: scale(0.95) rotate(-4deg);
+  }
+  36% {
+    transform: scale(1) rotate(0deg);
+  }
+  58% {
+    transform: translateY(-8px) scale(1.04) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1.8) rotate(0deg);
+  }
+}
+
+@keyframes label {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateY(100px) scale(0.6);
+  }
+  32% {
+    opacity: 1;
+    transform: translateY(50px) scale(1.1);
+  }
+  40%,
+  80% {
+    opacity: 1;
+    transform: translateY(50px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(50px) scale(1.3);
+  }
+}
