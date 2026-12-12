@@ -1,6 +1,6 @@
 // 3.C2 · Tests del menú principal.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import Menu from './Menu';
 import levels from '../engine/levels.json';
@@ -78,6 +78,26 @@ describe('Menu (3.C2)', function () {
 
     fireEvent.click(screen.getByRole('button', { name: 'Entendido' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+    it('«Sobre Cheszle» abre los créditos y permite volver al menú', () => {
+    renderMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Sobre Cheszle' }));
+
+    const credits = within(screen.getByRole('dialog', { name: 'Sobre Cheszle' }));
+    expect(credits.getByText('Proyecto final de DAM · Grupo 6')).toBeTruthy();
+    expect(credits.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'María José Rubio',
+      'Adrián Castan',
+      'Aaron Sánchez',
+    ]);
+    const repo = credits.getByRole('link');
+    expect(repo.href).toBe('https://github.com/AaronWzks/cheszle-project');
+    expect(repo.target).toBe('_blank');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Jugar' })).toBeTruthy();
   });
 
   it('con progreso muestra «Continuar» y lleva al último nivel desbloqueado', function () {

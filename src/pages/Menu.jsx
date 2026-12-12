@@ -1,12 +1,10 @@
 // 3.C2 · Menú principal: la primera pantalla que ve el jugador.
-
-// useState guarda un dato que puede cambiar (aquí: si la ventana "Cómo jugar" está abierta).
-// Cuando ese dato cambia, React vuelve a dibujar la pantalla.
 import { useState } from 'react';
 // Link es un enlace interno: cambia de pantalla sin recargar la página.
 import { Link } from 'react-router-dom';
 // Ventana «Cómo jugar», la misma que se abre durante la partida.
 import HelpModal from '../components/HelpModal';
+import Modal from '../components/Modal';
 // Lista de niveles, en el orden en que se juegan.
 import levels from '../engine/levels.json';
 // Lee el progreso guardado en el navegador (Tarea 3.A1 de Aarón).
@@ -40,9 +38,7 @@ function getLastUnlockedLevel(progress) {
  * Botón grande "Jugar" (o "Continuar" si ya hay progreso), "Ajustes" y "Cómo jugar".
  */
 export default function Menu() {
-  // showHelp: true = la ventana "Cómo jugar" está abierta. Empieza cerrada (false).
-  // setShowHelp: la función para cambiarla.
-  const [showHelp, setShowHelp] = useState(false);
+  const [dialog, setDialog] = useState(null);
 
   // Leemos el progreso cada vez que se dibuja el menú, para que esté al día
   // al volver de una partida.
@@ -55,12 +51,8 @@ export default function Menu() {
   // indexOf da la posición en la lista empezando en 0; sumamos 1 para mostrar "Nivel 1, 2, 3...".
   const lastLevelNumber = levels.indexOf(lastLevel) + 1;
 
-  function openHelp() {
-    setShowHelp(true);
-  }
-
-  function closeHelp() {
-    setShowHelp(false);
+  function closeDialog() {
+    setDialog(null);
   }
 
   return (
@@ -107,17 +99,38 @@ export default function Menu() {
           </Link>
 
           {/* "Cómo jugar" no cambia de pantalla: abre una ventana, por eso es un <button> */}
-          <button type="button" className="btn btn--secundario" onClick={openHelp}>
+          <button type="button" className="btn btn--secundario" onClick={() => setDialog('help')}>
             Cómo jugar
           </button>
         </nav>
 
-        <p className="pie">Grupo 6 · DAM</p>
+        <button type="button" className={`pie ${styles.about}`} onClick={() => setDialog('about')}>
+          <span aria-hidden="true">ⓘ</span> Sobre Cheszle
+        </button>
       </main>
 
-      {/* && significa: "si showHelp es true, dibuja lo de la derecha".
-          Si es false, no se dibuja nada y la ventana desaparece. */}
-      {showHelp && <HelpModal onClose={closeHelp} />}
+      {dialog === 'help' && <HelpModal onClose={closeDialog} />}
+
+      {dialog === 'about' && (
+        <Modal title="Sobre Cheszle" text="Proyecto final de DAM · Grupo 6" onClose={closeDialog}>
+          <ul className={styles.credits} aria-label="Integrantes">
+            <li>María José Rubio</li>
+            <li>Adrián Castan</li>
+            <li>Aaron Sánchez</li>
+          </ul>
+          <a
+            className={`btn btn--secundario btn--secundario-claro ${styles.boton}`}
+            href="https://github.com/AaronWzks/cheszle-project"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repositorio en GitHub
+          </a>
+          <button type="button" className="btn btn--principal" onClick={closeDialog}>
+            Cerrar
+          </button>
+        </Modal>
+      )}
     </div>
   );
 }

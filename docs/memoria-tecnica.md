@@ -45,6 +45,8 @@ Se mantiene el patrón **MVC** del Entregable 3, adaptado a React:
 - **Vista (`src/pages/` y `src/components/`)**: pantallas completas (Menu, LevelSelect, Game, Settings) y piezas reutilizables (Board, Square, Piece, HUD, Modal, HelpModal, AIThinking). Solo leen el estado y envían acciones.
 - **Servicios (`src/services/`)**: `storage.js` (guardar y cargar el progreso) y `sound.js` (sonido al mover).
 
+El botón «ⓘ Sobre Cheszle» del [menú principal](../src/pages/Menu.jsx) abre los créditos del Grupo 6 en el componente `Modal`. Los nombres de los tres integrantes aparecen como texto. El único enlace abre el repositorio en una pestaña nueva. El botón Cerrar y la tecla Escape devuelven el foco al menú.
+
 ### 2.3 El contrato del motor
 
 La interfaz solo puede usar las funciones que exporta `src/engine/index.js`. A este archivo se le llama **el contrato**: mientras el nombre y los parámetros de estas funciones no cambien, se puede reescribir el motor por dentro sin tocar la interfaz.
