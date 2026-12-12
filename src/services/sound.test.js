@@ -123,3 +123,42 @@ describe('sonido de movimiento', function () {
     expect(context.resume).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('sonidos de fin de partida', function () {
+  it('la victoria toca cuatro notas ascendentes', async function () {
+    const sound = await import('./sound');
+
+    sound.playWinSound();
+
+    expect(context.createOscillator).toHaveBeenCalledTimes(4);
+
+    const frequencies = oscillator.frequency.setValueAtTime.mock.calls.map((call) => call[0]);
+
+    expect(frequencies).toEqual([...frequencies].sort((a, b) => a - b));
+  });
+
+  it('la derrota toca cuatro notas descendentes', async function () {
+    const sound = await import('./sound');
+
+    sound.playLoseSound();
+
+    expect(context.createOscillator).toHaveBeenCalledTimes(4);
+
+    const frequencies = oscillator.frequency.setValueAtTime.mock.calls.map((call) => call[0]);
+
+    expect(frequencies).toEqual([...frequencies].sort((a, b) => b - a));
+  });
+
+  it('con sonido desactivado no suenan', async function () {
+    const progress = loadProgress();
+    progress.settings.sound = false;
+    saveProgress(progress);
+
+    const sound = await import('./sound');
+
+    sound.playWinSound();
+    sound.playLoseSound();
+
+    expect(AudioContextMock).not.toHaveBeenCalled();
+  });
+});

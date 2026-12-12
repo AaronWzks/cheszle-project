@@ -7,6 +7,7 @@ const DEFAULT_PROGRESS = {
   crowns: {},
   settings: {
     sound: true,
+    music: true,
     hints: true,
     animations: true,
   },
@@ -30,6 +31,7 @@ describe('guardado del progreso', function () {
       },
       settings: {
         sound: false,
+        music: false,
         hints: false,
         animations: false,
       },

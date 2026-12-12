@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Modal from '../components/Modal';
+import { syncMusic } from '../services/music';
 import { loadProgress, saveProgress, resetProgress } from '../services/storage';
 import { useGame } from '../state/GameContext';
 import { DEFAULT_LEVEL_ID } from '../state/gameReducer';
@@ -8,6 +9,7 @@ import styles from './Settings.module.css';
 
 const OPTIONS = [
   { key: 'sound', label: 'Sonido' },
+  { key: 'music', label: 'Música' },
   { key: 'hints', label: 'Mostrar movimientos posibles' },
   { key: 'animations', label: 'Animaciones' },
 ];
@@ -37,6 +39,10 @@ export default function Settings() {
     progress.settings[name] = checked;
     saveProgress(progress);
     setSettings(progress.settings);
+
+    if (name === 'music') {
+      syncMusic();
+    }
   }
 
   function handleOpenReset() {
@@ -50,6 +56,7 @@ export default function Settings() {
   function handleConfirmReset() {
     resetProgress();
     setSettings(loadProgress().settings);
+    syncMusic();
     game.dispatch({ type: 'START', levelId: DEFAULT_LEVEL_ID });
     setIsResetOpen(false);
   }
