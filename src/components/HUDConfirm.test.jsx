@@ -48,6 +48,7 @@ function renderHUD(changes) {
               </HUD>
             }
           />
+          <Route path="/" element={<p>inicio de Cheszle</p>} />
           <Route path="/levels" element={<p>lista de niveles</p>} />
         </Routes>
       </GameProvider>
@@ -57,11 +58,16 @@ function renderHUD(changes) {
 
 const press = (name) => fireEvent.click(screen.getByRole('button', { name }));
 
+function chooseFromPause(name) {
+  press('Pausa');
+  press(name);
+}
+
 describe('HUD: confirmar Salir y Reiniciar (4.B3)', function () {
   it('Reiniciar pregunta si la partida está empezada, y se puede cancelar', function () {
     renderHUD({ moveCount: 3 });
 
-    press('Reiniciar');
+    chooseFromPause('Reiniciar partida');
     expect(screen.getByRole('dialog', { name: '¿Reiniciar la partida?' })).toBeTruthy();
 
     press('Seguir jugando');
@@ -72,11 +78,34 @@ describe('HUD: confirmar Salir y Reiniciar (4.B3)', function () {
   it('al confirmar, Reiniciar empieza la partida de nuevo', function () {
     renderHUD({ moveCount: 3 });
 
-    press('Reiniciar');
+    chooseFromPause('Reiniciar partida');
     press('Reiniciar partida');
 
     expect(screen.queryByRole('dialog')).toBe(null);
     expect(screen.getByText('Movimientos restantes: 20')).toBeTruthy();
+  });
+
+  it('volver al menú avisa de la pérdida de la partida y permite cancelar o confirmar', () => {
+    renderHUD({ moveCount: 3 });
+
+    chooseFromPause('Menú principal');
+    expect(screen.getByText(/Perderás el progreso de la partida actual/)).toBeTruthy();
+    press('Seguir jugando');
+    expect(screen.getByText('Movimientos restantes: 17')).toBeTruthy();
+
+    chooseFromPause('Menú principal');
+    press('Volver al menú');
+    expect(screen.getByText('inicio de Cheszle')).toBeTruthy();
+  });
+
+  it.each([
+    ['antes de mover', { moveCount: 0 }],
+    ['tras ganar', { moveCount: 5, status: 'won' }],
+    ['tras perder', { moveCount: 5, status: 'lost' }],
+  ])('vuelve al menú sin confirmar %s', (_, changes) => {
+    renderHUD(changes);
+    chooseFromPause('Menú principal');
+    expect(screen.getByText('inicio de Cheszle')).toBeTruthy();
   });
 
   it('Salir pregunta si la partida está empezada y sale al confirmar', function () {
@@ -105,7 +134,7 @@ describe('HUD: confirmar Salir y Reiniciar (4.B3)', function () {
       objective: { type: 'reachSquare', target: { x: 4, y: 1 } },
     });
 
-    press('Reiniciar');
+    chooseFromPause('Reiniciar partida');
     expect(screen.getByRole('dialog')).toBeTruthy();
 
     press('terminar');
@@ -115,13 +144,14 @@ describe('HUD: confirmar Salir y Reiniciar (4.B3)', function () {
 });
 
 describe('HUD: ayuda durante la partida (4.B3, P6)', function () {
-  it('«?» abre «Cómo jugar» y al cerrarla la partida sigue igual', function () {
+  it('«Ayuda» abre «Cómo jugar» y permite continuar la misma partida', function () {
     renderHUD({ moveCount: 3 });
 
-    press('Cómo jugar');
+    chooseFromPause('Ayuda');
     expect(screen.getByRole('dialog', { name: 'Cómo jugar' })).toBeTruthy();
 
     press('Entendido');
+    press('Continuar partida');
     expect(screen.queryByRole('dialog')).toBe(null);
     expect(screen.getByText('Movimientos restantes: 17')).toBeTruthy();
   });
@@ -129,11 +159,11 @@ describe('HUD: ayuda durante la partida (4.B3, P6)', function () {
   it('se cierra si la partida termina, y después se puede volver a abrir', function () {
     renderHUD({ objective: { type: 'reachSquare', target: { x: 4, y: 1 } } });
 
-    press('Cómo jugar');
+    chooseFromPause('Ayuda');
     press('terminar');
     expect(screen.queryByRole('dialog')).toBe(null);
 
-    press('Cómo jugar');
+    chooseFromPause('Ayuda');
     expect(screen.getByRole('dialog', { name: 'Cómo jugar' })).toBeTruthy();
   });
 });

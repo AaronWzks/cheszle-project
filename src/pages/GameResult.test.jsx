@@ -240,7 +240,11 @@ describe('Game: resultado de la partida', function () {
       name: 'Has perdido',
     });
 
-    expect(within(dialog).getByText('Ahogado: tu rey no está en jaque, pero no tienes movimientos legales.')).toBeTruthy();
+    expect(
+      within(dialog).getByText(
+        'Ahogado: tu rey no está en jaque, pero no tienes movimientos legales.',
+      ),
+    ).toBeTruthy();
   });
 
   it('ahogar a las negras en un nivel de jaque mate abre la derrota y explica el motivo', function () {
@@ -259,7 +263,9 @@ describe('Game: resultado de la partida', function () {
     const dialog = screen.getByRole('dialog', { name: 'Has perdido' });
 
     expect(
-      within(dialog).getByText('Ahogado: has dejado a las negras sin movimientos, pero sin jaque mate.'),
+      within(dialog).getByText(
+        'Ahogado: has dejado a las negras sin movimientos, pero sin jaque mate.',
+      ),
     ).toBeTruthy();
   });
 
@@ -425,7 +431,8 @@ describe('Game: resultado de la partida', function () {
 
     expect(isSelected(4, 0)).toBe(false);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar partida' }));
 
     expect(screen.getByText('Movimientos restantes: 20')).toBeTruthy();
 
@@ -631,7 +638,9 @@ describe('Game: resultado de la partida', function () {
         expect(screen.getByRole('dialog', { name: 'Has perdido' })).toBeTruthy();
       });
 
-      expect(screen.getByText('Ahogado: tu rey no está en jaque, pero no tienes movimientos legales.')).toBeTruthy();
+      expect(
+        screen.getByText('Ahogado: tu rey no está en jaque, pero no tienes movimientos legales.'),
+      ).toBeTruthy();
 
       expect(getAIMove).toHaveBeenCalledTimes(1);
       expect(screen.getByRole('status').textContent).toBe('');

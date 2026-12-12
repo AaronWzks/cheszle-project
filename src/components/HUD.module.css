@@ -4,16 +4,11 @@
    - Pantallas de 768px o menos (móviles): el HUD va ENCIMA del tablero.
    ========================================================================== */
 
-/* 4.B3 (P6): a la derecha hay dos botones (2 × 48px + 8px). La columna izquierda
-   mide lo mismo para que el título siga centrado.
-   Las dos clases juntas pesan más que .cabecera de estilos.css, que se carga después. */
-:global(.cabecera).header {
-  grid-template-columns: 104px 1fr 104px;
-}
-
-.actions {
-  display: flex;
-  gap: var(--e1);
+/* Deja espacio para ambos textos en las confirmaciones de la partida. */
+@media (max-width: 360px) {
+  .confirmation button {
+    padding-inline: var(--e1);
+  }
 }
 
 /* Contenedor de todo: por defecto (escritorio) pone las cosas en FILA. */
@@ -72,11 +67,6 @@
    MÓVIL: estas reglas solo se aplican si la ventana mide 768px de ancho o menos.
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
-  /* En móvil es más importante que quepa el título que centrarlo del todo. */
-  :global(.cabecera).header {
-    grid-template-columns: 48px 1fr 104px;
-  }
-
   .content {
     flex-direction: column; /* column = una debajo de la otra */
     align-items: center;
