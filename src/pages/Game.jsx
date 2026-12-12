@@ -41,16 +41,21 @@ function getNextLevelId(levelId) {
  * @returns {string}
  */
 function getDefeatReason(state) {
+  // ¿Es el turno de las blancas (el jugador)?
   if (state.turn === 'white') {
+    // Rey blanco en jaque y sin escapatoria → jaque mate.
     if (isCheckmate(state, 'white')) {
       return 'Tu rey está en jaque mate.';
     }
 
+    // No hay jaque mate, pero las blancas no pueden mover → AHOGADO de las blancas.
     if (!hasAnyLegalMove(state, 'white')) {
-      return 'No tienes movimientos legales.';
+      return 'Ahogado: tu rey no está en jaque, pero no tienes movimientos legales.';
     }
   } else if (state.objective.type === 'checkmate' && !hasAnyLegalMove(state, 'black')) {
-    return 'Has dejado a las negras sin movimientos, pero sin jaque mate.';
+    // En un nivel cuyo objetivo es dar jaque mate, el jugador ha dejado
+    // a las negras sin jugadas, pero sin jaque → AHOGADO de las negras.
+    return 'Ahogado: has dejado a las negras sin movimientos, pero sin jaque mate.';
   }
 
    // Motivo de la derrota cuando se han gastado todas las jugadas.

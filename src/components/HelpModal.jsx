@@ -36,6 +36,45 @@ const PIEZAS = [
 ];
 
 /**
+ * Situaciones especiales del rey que se explican en "Cómo jugar".
+ * Funciona igual que PIEZAS: una lista de objetos y el .map de abajo crea una
+ * fila por cada uno.
+ * - colorRey: de qué color se dibuja el rey del icono ('white' o 'black').
+ * - casilla: qué fondo lleva el icono. 'jaque' = rojo, como la casilla del rey
+ *   en jaque en el tablero (4.B1); 'normal' = color de casilla clara, sin rojo.
+ * - texto: la explicación. Como el icono es decorativo (aria-hidden), el texto
+ *   tiene que decir con palabras lo que se ve (por ejemplo, "casilla roja").
+ */
+const SITUACIONES = [
+  {
+    id: 'jaque',
+    nombre: 'Jaque',
+    colorRey: 'white',
+    casilla: 'jaque',
+    texto:
+      'Una pieza rival ataca a un rey. Su casilla se pinta de rojo y, si es el tuyo, aparece el aviso «Tu rey está en jaque». Para salir: mueve el rey, tapa el ataque con otra pieza o captura la pieza que ataca. No puedes hacer ninguna jugada que deje a tu rey en jaque.',
+  },
+  {
+    id: 'jaque-mate',
+    nombre: 'Jaque mate',
+    colorRey: 'black',
+    casilla: 'jaque',
+    texto:
+      'Es un jaque (casilla roja) del que no se puede salir con ninguna jugada. Si se lo das al rey negro en un nivel de jaque mate, ganas. Si te lo dan a ti, pierdes.',
+  },
+  {
+    id: 'ahogado',
+    nombre: 'Ahogado',
+    colorRey: 'black',
+    casilla: 'normal',
+    texto:
+      'El rey NO está en jaque (su casilla no se pone roja), pero su bando no tiene ninguna jugada posible. En el ajedrez clásico es empate; en Cheszle, si te quedas sin jugadas pierdes, y en los niveles de jaque mate ahogar a las negras también es perder. En los niveles de la casilla verde, si las negras no pueden mover, pasan y sigues jugando tú.',
+  },
+];
+
+
+
+/**
  * Ventana «Cómo jugar» (3.C2). Se abre desde el menú y, desde la mejora P6 del
  * análisis de Nielsen (4.B3), también durante la partida.
  * @param {object} props
@@ -84,6 +123,32 @@ export default function HelpModal({ onClose }) {
             </div>
           ))}
         </section>
+
+        <section aria-labelledby="ayuda-jaque">
+          <h3 id="ayuda-jaque" className="modal__etiqueta">
+            JAQUE, JAQUE MATE Y AHOGADO
+          </h3>
+          {/* Igual que en LAS PIEZAS: una fila por cada situación.
+              El fondo del icono cambia según "casilla": styles.casillaJaque
+              (rojo) o styles.casillaNormal (casilla clara del tablero). */}
+          {SITUACIONES.map((situacion) => (
+            <div key={situacion.id} className="pieza-fila">
+              <span
+                className={`pieza-fila__icono ${styles.icono} ${
+                  situacion.casilla === 'jaque' ? styles.casillaJaque : styles.casillaNormal
+                }`}
+                aria-hidden="true"
+              >
+                <Piece type="king" color={situacion.colorRey} />
+              </span>
+              <span>
+                <span className={styles.nombre}>{situacion.nombre}</span>
+                <span className={styles.descripcion}>{situacion.texto}</span>
+              </span>
+            </div>
+          ))}
+        </section>
+
 
         <section aria-labelledby="ayuda-obstaculos">
           <h3 id="ayuda-obstaculos" className="modal__etiqueta">
