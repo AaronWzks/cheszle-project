@@ -12,8 +12,10 @@ La clave es `chess-progress-v1`. El sufijo `v1` identifica la versión del forma
 {
   "unlocked": ["easy-1"],
   "completed": [],
+  "crowns": {},
   "settings": {
     "sound": true,
+    "music": true,
     "hints": true,
     "animations": true
   }
@@ -24,11 +26,13 @@ La clave es `chess-progress-v1`. El sufijo `v1` identifica la versión del forma
 | --- | --- | --- |
 | `unlocked` | `string[]` | Identificadores de los niveles desbloqueados. |
 | `completed` | `string[]` | Identificadores de los niveles superados. |
-| `settings.sound` | `boolean` | Activa el sonido de los movimientos. |
+| `crowns` | `Record<string, number>` | Mejor puntuación en coronas de cada nivel superado. |
+| `settings.sound` | `boolean` | Activa los efectos de movimiento, victoria y derrota. |
+| `settings.music` | `boolean` | Activa la música de fondo independientemente de los efectos. |
 | `settings.hints` | `boolean` | Muestra los destinos posibles al seleccionar una pieza. |
 | `settings.animations` | `boolean` | Activa las animaciones y transiciones. |
 
-Los identificadores corresponden a los niveles del catálogo. Al empezar, únicamente está desbloqueado `easy-1` y los tres ajustes están activados.
+Los identificadores corresponden a los niveles del catálogo. Al empezar, únicamente está desbloqueado `easy-1` y los cuatro ajustes están activados.
 
 ## Operaciones del servicio
 
@@ -60,7 +64,15 @@ Esta función actúa sobre el almacenamiento. El reinicio de la partida en memor
 
 ## Datos guardados y partida en curso
 
-Se conservan los niveles desbloqueados, los completados y los ajustes. El tablero, los turnos y el historial de la partida pertenecen a `GameState` y se mantienen en memoria; no se guardan mediante este servicio.
+Se conservan los niveles desbloqueados, los completados, las coronas y los ajustes. El tablero, los turnos y el historial pertenecen a `GameState` y se mantienen en memoria.
+
+### Menú de pausa
+
+[HUD](../src/components/HUD.jsx) abre Pausa sobre el tablero. Continuar partida o Escape cierran la pausa. Ayuda y Ajustes reutilizan las ventanas y controles del menú principal. Al cerrarlos se vuelve a Pausa. Chester puede terminar su turno y, si acaba la partida, el resultado sustituye a la ventana abierta.
+
+[Settings](../src/pages/Settings.jsx) guarda cada cambio y actualiza las preferencias compartidas en `GameContext`. El tablero aplica las pistas incluso con una pieza seleccionada. Cambiar Música llama a `syncMusic()` y conserva el valor de Sonido. Borrar progreso solo aparece en los ajustes del menú principal.
+
+Reiniciar partida, Menú principal y la flecha hacia los niveles piden confirmación solo si la partida sigue en curso y ya se ha hecho alguna jugada. Reiniciar crea una nueva partida del mismo nivel. Volver al menú descarta el intento actual y conserva los datos guardados.
 
 El progreso permanece al recargar o cerrar la pestaña. Es local al navegador y al origen de la web: no se sincroniza entre dispositivos y se pierde si se borran esos datos del navegador.
 
