@@ -72,6 +72,7 @@ function saveExistingProgress() {
   };
   progress.settings = {
     sound: false,
+    music: false,
     hints: false,
     animations: false,
   };
@@ -94,8 +95,14 @@ function openResetDialog() {
 }
 
 describe('Settings', function () {
-  it('muestra los tres ajustes activados cuando no existe progreso guardado', function () {
+  it('muestra los cuatro ajustes activados cuando no existe progreso guardado', function () {
     renderSettings();
+
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'Música',
+      }).checked,
+    ).toBe(true);
 
     expect(
       screen.getByRole('checkbox', {
@@ -129,6 +136,7 @@ describe('Settings', function () {
 
     const changes = [
       { label: 'Sonido', field: 'sound' },
+      { label: 'Música', field: 'music' },
       { label: 'Mostrar movimientos posibles', field: 'hints' },
       { label: 'Animaciones', field: 'animations' },
     ];
@@ -274,6 +282,7 @@ describe('Settings', function () {
       crowns: {},
       settings: {
         sound: true,
+        music: true,
         hints: true,
         animations: true,
       },

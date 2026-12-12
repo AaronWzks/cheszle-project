@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Board from '../components/Board';
 import { getPiece } from '../engine/board';
 import { useGame } from '../state/GameContext';
@@ -16,7 +16,7 @@ import Confetti from '../components/Confetti';
 import TrophyCelebration from '../components/TrophyCelebration';
 import { isLastLevelOfGroup } from '../components/trophies';
 import crownStyles from '../components/Crowns.module.css';
-import { playMoveSound } from '../services/sound';
+import { playLoseSound, playMoveSound, playWinSound } from '../services/sound';
 
 const samePos = (a, b) => a !== null && a.x === b.x && a.y === b.y;
 
@@ -58,7 +58,7 @@ function getDefeatReason(state) {
     return 'Ahogado: has dejado a las negras sin movimientos, pero sin jaque mate.';
   }
 
-   // Motivo de la derrota cuando se han gastado todas las jugadas.
+  // Motivo de la derrota cuando se han gastado todas las jugadas.
   if (state.moveCount >= state.maxMoves) {
     return 'Has superado el límite de jugadas.';
   }
@@ -229,6 +229,27 @@ export default function Game() {
       recordLevelVictory(state.levelId, nextLevelId, earnedCrowns);
     },
     [canPlay, isCurrentLevel, state.status, state.levelId, state.maxMoves, state.moveCount],
+  );
+
+  // Suena al terminar la partida: solo cuando el estado cambia, no al volver a la pantalla.
+  const previousStatus = useRef(state.status);
+
+  useEffect(
+    function () {
+      const changed = previousStatus.current !== state.status;
+      previousStatus.current = state.status;
+
+      if (!changed || !canPlay || !isCurrentLevel) {
+        return;
+      }
+
+      if (state.status === 'won') {
+        playWinSound();
+      } else if (state.status === 'lost') {
+        playLoseSound();
+      }
+    },
+    [canPlay, isCurrentLevel, state.status],
   );
 
   // 2.C3 + 2.C4: la dificultad de la IA es la del nivel que se está jugando

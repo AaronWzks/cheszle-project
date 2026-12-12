@@ -4,7 +4,7 @@
  * @property {string[]} unlocked Identificadores de los niveles desbloqueados.
  * @property {string[]} completed Identificadores de los niveles superados.
  * @property {Record<string, number>} crowns Mejor número de coronas por nivel.
- * @property {{ sound: boolean, hints: boolean, animations: boolean }} settings Ajustes del jugador.
+ * @property {{ sound: boolean, music: boolean, hints: boolean, animations: boolean }} settings Ajustes del jugador.
  */
 
 const STORAGE_KEY = 'chess-progress-v1';
@@ -20,6 +20,7 @@ function createDefaultProgress() {
     crowns: {},
     settings: {
       sound: true,
+      music: true,
       hints: true,
       animations: true,
     },

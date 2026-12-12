@@ -5,6 +5,7 @@ import Game from './pages/Game';
 import Settings from './pages/Settings';
 import { useEffect } from 'react';
 import { loadProgress } from './services/storage';
+import { stopMusic, syncMusic } from './services/music';
 
 export default function App() {
   useEffect(function () {
@@ -13,6 +14,34 @@ export default function App() {
 
     return function () {
       document.body.classList.remove('sin-animaciones');
+    };
+  }, []);
+
+  // El navegador solo permite sonar tras una interacción del jugador.
+  useEffect(function () {
+    function handleFirstInteraction() {
+      syncMusic();
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+    }
+
+    function handleVisibility() {
+      if (document.hidden) {
+        stopMusic();
+      } else {
+        syncMusic();
+      }
+    }
+
+    window.addEventListener('pointerdown', handleFirstInteraction);
+    window.addEventListener('keydown', handleFirstInteraction);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return function () {
+      window.removeEventListener('pointerdown', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      stopMusic();
     };
   }, []);
 
