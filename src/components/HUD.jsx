@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { isInCheck } from '../engine';
 import levels from '../engine/levels.json';
 import { useGame } from '../state/GameContext';
+import Settings from '../pages/Settings';
 import HelpModal from './HelpModal';
 import Modal from './Modal';
 import styles from './HUD.module.css';
 
-// 4.B3: textos de la confirmación de cada botón de la cabecera.
+// Mensajes de las acciones que pueden hacer perder la partida.
 const CONFIRMATIONS = {
   restart: {
     title: '¿Reiniciar la partida?',
@@ -18,6 +19,11 @@ const CONFIRMATIONS = {
     title: '¿Salir de la partida?',
     text: 'Perderás la partida actual.',
     button: 'Salir de la partida',
+  },
+  home: {
+    title: '¿Volver al menú principal?',
+    text: 'Perderás el progreso de la partida actual. Conservarás tus niveles y coronas.',
+    button: 'Volver al menú',
   },
 };
 
@@ -76,50 +82,47 @@ export default function HUD(props) {
     turnText = 'Turno de Chester';
   }
 
-  // 4.B3: acción que espera confirmación: 'restart', 'exit' o null si no hay ninguna.
-  const [pending, setPending] = useState(null);
+  // Solo hay una ventana abierta. Si Chester termina la partida, se muestra el resultado.
+  const [dialog, setDialog] = useState(null);
+  const confirmation = CONFIRMATIONS[dialog?.name];
 
-  // Solo se pregunta si hay algo que perder: una partida empezada y sin terminar.
-  const canLoseGame = state.status === 'playing' && state.moveCount > 0;
-
-  // Si la partida termina con la pregunta abierta (juega la IA), la pregunta sobra.
-  if (pending !== null && !canLoseGame) {
-    setPending(null);
+  if (dialog && dialog.status !== state.status) {
+    setDialog(null);
   }
 
-  // 4.B3 (P6): estado de la partida al abrir la ayuda, o null si está cerrada.
-  // Si la partida termina mientras se lee, la ayuda se cierra y deja ver el resultado.
-  const [helpStatus, setHelpStatus] = useState(null);
+  function openDialog(name) {
+    setDialog({ name, status: state.status });
+  }
 
-  if (helpStatus !== null && helpStatus !== state.status) {
-    setHelpStatus(null);
+  function closeDialog() {
+    setDialog(null);
+  }
+
+  function openPause() {
+    openDialog('pause');
   }
 
   function runAction(action) {
-    setPending(null);
+    closeDialog();
 
     if (action === 'restart') {
       dispatch({ type: 'START', levelId: state.levelId });
     } else {
-      navigate('/levels');
+      navigate(action === 'home' ? '/' : '/levels');
     }
   }
 
   function requestAction(action) {
-    if (canLoseGame) {
-      setPending(action);
+    if (state.status === 'playing' && state.moveCount > 0) {
+      openDialog(action);
     } else {
       runAction(action);
     }
   }
 
-  function handleCancel() {
-    setPending(null);
-  }
-
   return (
     <div className="app">
-      <header className={`cabecera ${styles.header}`}>
+      <header className="cabecera">
         <button
           type="button"
           className="btn-cuadro"
@@ -132,27 +135,15 @@ export default function HUD(props) {
 
         <h1 className="cabecera__titulo">{levelName}</h1>
 
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className="btn-cuadro"
-            aria-label="Cómo jugar"
-            title="Cómo jugar"
-            onClick={() => setHelpStatus(state.status)}
-          >
-            ?
-          </button>
-
-          <button
-            type="button"
-            className="btn-cuadro"
-            aria-label="Reiniciar"
-            title="Reiniciar"
-            onClick={() => requestAction('restart')}
-          >
-            ↻
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn-cuadro"
+          aria-label="Pausa"
+          title="Pausa"
+          onClick={openPause}
+        >
+          ❚❚
+        </button>
       </header>
 
       <main className={`pantalla ${styles.content}`}>
@@ -185,25 +176,63 @@ export default function HUD(props) {
         <div className={styles.boardArea}>{props.children}</div>
       </main>
 
-      {helpStatus !== null && <HelpModal onClose={() => setHelpStatus(null)} />}
+      {dialog?.name === 'pause' && (
+        <Modal title="Pausa" text={levelName} onClose={closeDialog}>
+          <button type="button" className="btn btn--principal" onClick={closeDialog}>
+            Continuar partida
+          </button>
+          <button
+            type="button"
+            className="btn btn--secundario btn--secundario-claro"
+            onClick={() => openDialog('help')}
+          >
+            Ayuda
+          </button>
+          <button
+            type="button"
+            className="btn btn--secundario btn--secundario-claro"
+            onClick={() => openDialog('settings')}
+          >
+            Ajustes
+          </button>
+          <button
+            type="button"
+            className="btn btn--peligro-borde"
+            onClick={() => requestAction('restart')}
+          >
+            Reiniciar partida
+          </button>
+          <button
+            type="button"
+            className="btn btn--peligro-borde"
+            onClick={() => requestAction('home')}
+          >
+            Menú principal
+          </button>
+        </Modal>
+      )}
 
-      {pending !== null && (
-        <Modal
-          title={CONFIRMATIONS[pending].title}
-          text={CONFIRMATIONS[pending].text}
-          onClose={handleCancel}
-        >
-          <div className="fila-botones">
+      {dialog?.name === 'help' && <HelpModal onClose={openPause} />}
+
+      {dialog?.name === 'settings' && <Settings onClose={openPause} />}
+
+      {confirmation && (
+        <Modal title={confirmation.title} text={confirmation.text} onClose={closeDialog}>
+          <div className={`fila-botones ${styles.confirmation}`}>
             <button
               type="button"
               className="btn btn--secundario btn--secundario-claro"
-              onClick={handleCancel}
+              onClick={closeDialog}
             >
               Seguir jugando
             </button>
 
-            <button type="button" className="btn btn--peligro" onClick={() => runAction(pending)}>
-              {CONFIRMATIONS[pending].button}
+            <button
+              type="button"
+              className="btn btn--peligro"
+              onClick={() => runAction(dialog.name)}
+            >
+              {confirmation.button}
             </button>
           </div>
         </Modal>

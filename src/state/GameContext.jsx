@@ -1,4 +1,5 @@
-import { createContext, useContext, useReducer } from 'react';
+import { createContext, useContext, useReducer, useState } from 'react';
+import { loadProgress } from '../services/storage';
 import { gameReducer, createInitialState } from './gameReducer';
 
 const GameContext = createContext(null);
@@ -10,10 +11,17 @@ const GameContext = createContext(null);
  */
 export function GameProvider({ children, initial }) {
   const [state, dispatch] = useReducer(gameReducer, initial, createInitialState);
-  return <GameContext.Provider value={{ state, dispatch }}>{children}</GameContext.Provider>;
+  // Las preferencias se comparten con el tablero sin cambiar la partida ni el turno de la IA.
+  const [settings, setSettings] = useState(() => loadProgress().settings);
+
+  return (
+    <GameContext.Provider value={{ state, dispatch, settings, setSettings }}>
+      {children}
+    </GameContext.Provider>
+  );
 }
 
-/** @returns {{ state: object, dispatch: function }} */
+/** @returns {{ state: object, dispatch: functio, settings: object, setSettings: function  }} */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useGame() {
   const context = useContext(GameContext);

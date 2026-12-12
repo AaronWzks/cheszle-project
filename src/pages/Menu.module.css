@@ -78,3 +78,23 @@
     max-width: 100%;
   }
 }
+
+.about {
+  background: transparent;
+  border: 0;
+  min-height: 48px;
+}
+
+.about:hover,
+.about:focus-visible {
+  color: var(--texto-claro);
+  text-decoration: underline;
+}
+
+.credits {
+  display: grid;
+  gap: var(--e2);
+  margin: var(--e1) 0;
+  padding: 0;
+  list-style: none;
+}

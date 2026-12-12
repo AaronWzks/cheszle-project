@@ -1,10 +1,31 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import Game from './Game';
 import { GameProvider } from '../state/GameContext';
 import { createMockState } from '../engine/mockState';
 import { createBoard, setPiece } from '../engine/board';
 import { MemoryRouter } from 'react-router-dom';
+import { loadProgress } from '../services/storage';
+
+// jsdom no implementa los métodos del diálogo nativo.
+beforeAll(() => {
+  const prototype = HTMLDialogElement.prototype;
+  const { showModal, close } = prototype;
+  prototype.showModal = function () {
+    this.open = true;
+  };
+  prototype.close = function () {
+    this.open = false;
+  };
+  return () => {
+    prototype.showModal = showModal;
+    prototype.close = close;
+  };
+});
+
+afterEach(() => {
+  localStorage.clear();
+});
 
 // Estado de ejemplo (easy-1): rey blanco en (4,0) y torre negra en (0,5).
 function renderGame(initial = createMockState()) {
@@ -40,6 +61,52 @@ function targets() {
 }
 
 const pieceIn = (x, y) => within(square(x, y)).queryByRole('img')?.getAttribute('alt') ?? null;
+
+describe('Game: pausa', () => {
+  const press = (name) => fireEvent.click(screen.getByRole('button', { name }));
+
+  it('permite silenciar solo la música sin perder la selección ni las jugadas', () => {
+    renderGame({ ...createMockState(), moveCount: 3 });
+    click(4, 0);
+
+    press('Pausa');
+    press('Ajustes');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: 'Borrar progreso' })).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Música' }));
+    expect(loadProgress().settings).toMatchObject({ music: false, sound: true });
+    press('Volver a pausa');
+    press('Continuar partida');
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(isSelected(4, 0)).toBe(true);
+    expect(screen.getByText('Movimientos restantes: 17')).toBeTruthy();
+  });
+
+  it('permite a Chester terminar su turno con la pausa abierta', async () => {
+    renderGame();
+    click(4, 0);
+    click(4, 1);
+    press('Pausa');
+    await screen.findByText('Tu turno');
+    expect(screen.getByRole('dialog', { name: 'Pausa' })).toBeTruthy();
+    expect(pieceIn(0, 5)).toBeNull();
+  });
+
+  it('actualiza las pistas al instante sin perder la pieza seleccionada', () => {
+    renderGame();
+    click(4, 0);
+    expect(targets()).toHaveLength(5);
+    press('Pausa');
+    press('Ajustes');
+    const hints = screen.getByRole('checkbox', { name: 'Mostrar movimientos posibles' });
+    fireEvent.click(hints);
+    expect(targets()).toHaveLength(0);
+    expect(isSelected(4, 0)).toBe(true);
+    fireEvent.click(hints);
+    expect(targets()).toHaveLength(5);
+  });
+});
 
 describe('Game: seleccionar y mover', () => {
   it('al pulsar una pieza propia se selecciona y se resaltan sus movimientos legales', () => {
@@ -185,7 +252,8 @@ describe('Game: movimiento no válido (4.B3, P9)', () => {
 
     click(7, 7);
     expect(notice()).not.toBe('');
-    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pausa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reiniciar partida' }));
     expect(notice()).toBe('');
   });
 
