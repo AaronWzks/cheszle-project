@@ -48,6 +48,22 @@
   height: 40px;
 }
 
+
+/* Fondo rojo: el mismo rojo que la casilla del rey en jaque en el tablero
+   (.check de Square.module.css). Así la ayuda enseña lo que verás al jugar.
+   Se escribe ".icono.casillaJaque" (dos clases juntas, sin espacio) para que la
+   regla sea más fuerte que el gris de .pieza-fila__icono de estilos.css; con una
+   sola clase ganaba el gris y el cuadro no se veía rojo. */
+.icono.casillaJaque {
+  background: var(--rojo);
+}
+
+/* Fondo de casilla clara del tablero: rey SIN jaque (sin rojo), para el ahogado.
+   Mismo truco de las dos clases para ganar al gris. */
+.icono.casillaNormal {
+  background: var(--casilla-clara);
+}
+
 /* Dibujo del muro (obstacle.svg) dentro de su cuadro, con las esquinas redondeadas */
 .muro {
   width: 40px;
