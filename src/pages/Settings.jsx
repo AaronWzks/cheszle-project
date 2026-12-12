@@ -14,13 +14,9 @@ const OPTIONS = [
   { key: 'animations', label: 'Animaciones' },
 ];
 
-/** Pantalla de ajustes y borrado del progreso del jugador. */
-export default function Settings() {
-  const game = useGame();
-
-  const [settings, setSettings] = useState(function () {
-    return loadProgress().settings;
-  });
+/** Los mismos ajustes en la pantalla principal y en la ventana de pausa. */
+export default function Settings({ onClose }) {
+  const { settings, setSettings, dispatch } = useGame();
 
   const [isResetOpen, setIsResetOpen] = useState(false);
 
@@ -57,8 +53,43 @@ export default function Settings() {
     resetProgress();
     setSettings(loadProgress().settings);
     syncMusic();
-    game.dispatch({ type: 'START', levelId: DEFAULT_LEVEL_ID });
+    dispatch({ type: 'START', levelId: DEFAULT_LEVEL_ID });
     setIsResetOpen(false);
+  }
+
+  const options = (
+    <section className={styles.options} aria-label="Preferencias de juego">
+      {OPTIONS.map(function (option) {
+        return (
+          <label key={option.key} className={`ajuste ${styles.option}`}>
+            <span>{option.label}</span>
+
+            <span className={styles.toggle}>
+              <input
+                className={styles.checkbox}
+                type="checkbox"
+                name={option.key}
+                checked={settings[option.key]}
+                onChange={handleChange}
+              />
+
+              <span className={`interruptor ${styles.track}`} aria-hidden="true" />
+            </span>
+          </label>
+        );
+      })}
+    </section>
+  );
+
+  if (onClose) {
+    return (
+      <Modal title="Ajustes" text="Los cambios se guardan automáticamente." onClose={onClose}>
+        {options}
+        <button type="button" className="btn btn--principal" onClick={onClose}>
+          Volver a pausa
+        </button>
+      </Modal>
+    );
   }
 
   return (
@@ -73,27 +104,7 @@ export default function Settings() {
 
       <main className="pantalla">
         <div className="ajustes">
-          <section className={`tarjeta ${styles.options}`} aria-label="Preferencias de juego">
-            {OPTIONS.map(function (option) {
-              return (
-                <label key={option.key} className={`ajuste ${styles.option}`}>
-                  <span>{option.label}</span>
-
-                  <span className={styles.toggle}>
-                    <input
-                      className={styles.checkbox}
-                      type="checkbox"
-                      name={option.key}
-                      checked={settings[option.key]}
-                      onChange={handleChange}
-                    />
-
-                    <span className={`interruptor ${styles.track}`} aria-hidden="true" />
-                  </span>
-                </label>
-              );
-            })}
-          </section>
+          <div className="tarjeta">{options}</div>
 
           <button type="button" className="btn btn--peligro" onClick={handleOpenReset}>
             Borrar progreso

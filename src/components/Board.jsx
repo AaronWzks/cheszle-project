@@ -5,7 +5,6 @@ import { isInCheck } from '../engine';
 import Square from './Square';
 import styles from './Board.module.css';
 import { getSquareName } from './labels';
-import { loadProgress } from '../services/storage';
 
 // 4.B2: cuánto se mueve el foco con cada flecha.
 const ARROWS = {
@@ -22,8 +21,7 @@ const ARROWS = {
  * @param {boolean} [props.disabled=false] 2.C3: true mientras la IA piensa → no se puede pulsar.
  */
 export default function Board({ onSquareClick, disabled = false }) {
-  const { state } = useGame();
-  const settings = loadProgress().settings;
+  const { state, settings } = useGame();
 
   //Saca la ultima jugada del estado
   //?? null significa "si no existe, usa null".
