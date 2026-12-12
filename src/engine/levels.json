@@ -91,7 +91,7 @@
       { "id": "b-pawn-1", "type": "pawn", "color": "black", "x": 6, "y": 4 }
     ],
     "obstacles": { "count": 3 },
-    "maxMoves": 8
+    "maxMoves": 11
   },
   {
     "id": "hard-1",
