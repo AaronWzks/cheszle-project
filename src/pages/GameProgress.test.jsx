@@ -131,7 +131,7 @@ describe('Game: progreso y acceso a niveles', function () {
         'already-completed': 1,
         'easy-1': 3,
       },
-      settings: { sound: false, hints: false, animations: true },
+      settings: { sound: false, music: true, hints: false, animations: true },
     });
   });
 
@@ -174,7 +174,7 @@ describe('Game: progreso y acceso a niveles', function () {
         'easy-1': 3,
         'completed-between-visits': 1,
       },
-      settings: { sound: false, hints: true, animations: true },
+      settings: { sound: false, music: true, hints: true, animations: true },
     });
   });
 
